@@ -15,6 +15,7 @@ import { StudentFormModal } from "@/components/student-form"
 import { Avatar, ConfirmDialog, EmptyState, Field, NotFoundState, Stat } from "@/components/ui"
 import { useToast } from "@/components/providers"
 import { StudentAccessDialog } from "@/components/student-access"
+import { TargetWeight } from "@/components/health-cards"
 
 export default function AlunoDetalhe() {
   const { id } = useParams<{ id: string }>()
@@ -181,6 +182,8 @@ export default function AlunoDetalhe() {
           />
         </section>
       </div>
+
+      <TargetWeight studentId={student.id} />
 
       <section className="card mt-6 p-5" aria-labelledby="carga-title">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
