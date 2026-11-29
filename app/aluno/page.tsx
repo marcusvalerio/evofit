@@ -1,12 +1,14 @@
 "use client"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Check, ChevronRight, Clock, Dumbbell, Play } from "@/components/icons"
+import { ChevronRight, Clock, Dumbbell, Play } from "@/components/icons"
 import { update } from "@/lib/store"
 import { startSession, uid } from "@/lib/actions"
 import { useActiveStudent } from "@/lib/use-student"
 import { inProgressSession, sessionProgress, sessionsOf, weekCount, weeklySeries } from "@/lib/metrics"
-import { isSameDay, relativeDays, startOfWeek } from "@/lib/date"
+import { isSameDay, relativeDays } from "@/lib/date"
+import { medalsOf, weekDays } from "@/lib/medals"
+import { HexMedal } from "@/components/medal"
 import { StudentChoices } from "@/components/student-shell"
 import { cx, EmptyState, Progress } from "@/components/ui"
 import { useToast } from "@/components/providers"
@@ -39,8 +41,6 @@ export default function AlunoHome() {
   const live = inProgressSession(d, student.id)
   const history = sessionsOf(d, student.id)
   const wk = weekCount(d, student.id, now)
-  const weekStart = startOfWeek(now)
-  const thisWeek = history.filter((h) => new Date(h.startedAt) >= weekStart)
   const dayName = (iso: string) => new Intl.DateTimeFormat("pt-BR", { weekday: "short" }).format(new Date(iso)).replace(".", "")
   // Semanas completas seguidas batendo a meta (a semana atual entra só se já bateu).
   const weeks = weeklySeries(history, 26, now)
@@ -60,12 +60,9 @@ export default function AlunoHome() {
     }))
     .sort((a, b) => (live?.workoutId === a.workout.id ? -1 : live?.workoutId === b.workout.id ? 1 : (a.last ? new Date(a.last.startedAt).getTime() : 0) - (b.last ? new Date(b.last.startedAt).getTime() : 0)))[0]
 
-  // Semana de segunda a domingo, um ponto por dia com treino (como o calendário do Hevy).
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const day = new Date(weekStart)
-    day.setDate(day.getDate() + i)
-    return { day, done: thisWeek.some((h) => isSameDay(new Date(h.startedAt), day)), today: isSameDay(day, now) }
-  })
+  // Semana de segunda a domingo: medalha pequena nos dias com treino concluído.
+  const days = weekDays(history, now)
+  const medalLevel = [...medalsOf(d, student.id, now)].reverse().find((m) => m.earned)?.level ?? "bronze"
   const others = workouts.filter((w) => w.id !== next?.workout.id)
 
   const start = (workoutId: string) => {
@@ -81,7 +78,7 @@ export default function AlunoHome() {
         <ol className="evo-week-days">
           {days.map(({ day, done, today }) => (
             <li key={day.toISOString()} className={cx(done && "is-done", today && "is-today")}>
-              <span className="evo-week-dot">{done ? <Check size={13} strokeWidth={2.25} aria-hidden /> : null}</span>
+              <span className="evo-week-dot">{done ? <HexMedal level={medalLevel} size={30} /> : <span className="evo-week-hex" aria-hidden />}</span>
               <span className="evo-week-label">{dayName(day.toISOString()).slice(0, 3)}</span>
               <span className="sr-only">{done ? "treinou" : "sem treino"}</span>
             </li>

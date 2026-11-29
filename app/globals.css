@@ -1599,9 +1599,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
 .evo-week { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .evo-week-days { display: flex; gap: 0.35rem; }
 .evo-week-days li { display: grid; justify-items: center; gap: 0.25rem; }
-.evo-week-dot { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; background: var(--surface-2); color: var(--mp-cobblestone); }
-.evo-week-days li.is-done .evo-week-dot { background: var(--mp-otan); }
-.evo-week-days li.is-today .evo-week-dot { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--fg-muted); }
+.evo-week-dot { display: grid; place-items: center; width: 30px; height: 32px; }
+.evo-week-days li.is-done .evo-week-label { color: var(--fg); font-weight: 600; }
+.evo-week-days li.is-today .evo-week-label { text-decoration: underline; text-underline-offset: 3px; }
 .evo-week-label { font-size: 0.6875rem; text-transform: capitalize; color: var(--fg-muted); }
 .evo-week-goal { display: grid; justify-items: end; line-height: 1.15; text-align: right; }
 .evo-week-goal b { font-size: 1.25rem; }
@@ -1995,10 +1995,71 @@ button.evo-sets-prev:hover, button.evo-sets-prev:focus-visible { background: var
 [data-theme="dark"] .side-on { background: rgb(243 243 241 / .95); color: var(--navy); }
 
 /* ---------- Medalhas (Design System) ---------- */
-.medal-shine { transform: skewX(-20deg); animation: medalshine 3.5s ease-in-out infinite; }
-@keyframes medalshine { 0% { transform: skewX(-20deg) translateX(0); } 60%, 100% { transform: skewX(-20deg) translateX(200px); } }
-.medal-drop { animation: medaldrop .9s cubic-bezier(.34,1.56,.64,1) both; filter: drop-shadow(0 16px 20px rgb(15 28 31 / .22)); }
-@keyframes medaldrop { from { opacity: 0; transform: translateY(-60px) rotate(-25deg) scale(.6); } }
+.medal { --s: 96px; --rx: 0deg; --ry: 0deg; position: relative; display: inline-block; flex: none; width: var(--s); height: var(--s); }
+.medal svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.medal-face { position: absolute; inset: 0; }
+/* sombra própria no chão, encolhe ao inclinar */
+.medal-shadow { position: absolute; left: 18%; right: 18%; bottom: -6%; height: 12%; border-radius: 50%; background: radial-gradient(closest-side, rgb(15 28 31 / .34), transparent); transform: translateX(calc(var(--ry) * -.6)); }
+.medal.locked .medal-shadow { opacity: .5; }
+.medal-btn { border: 0; padding: 0; background: none; cursor: pointer; perspective: 700px; border-radius: 24px; min-width: 44px; min-height: 44px; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
+.medal-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 6px; }
+.medal-tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .5s cubic-bezier(.16,1,.3,1); }
+.medal-btn.live .medal-tilt { transition: transform .12s linear; }
+.medal-btn.press .medal-tilt { transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(.96); }
+.medal-flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .95s linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017 19.4%,1.067,1.099 24.3%,1.108 26%,1.1,1.077 30.6%,1.006 38.1%,.983 41.4%,.978 45.4%,.993 53.5%,1.001 61.3%,1); }
+.medal-btn[aria-pressed="true"] .medal-flip { transform: rotateY(180deg); }
+.medal-side { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.medal-back { transform: rotateY(180deg); }
+.medal-bt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0 19%; text-align: center; color: var(--ink); pointer-events: none; }
+.medal-bt b { font: 800 calc(var(--s) * .1)/1.05 var(--font-display); letter-spacing: -.02em; margin-top: calc(var(--s) * .12); }
+.medal-bt span { font: 600 calc(var(--s) * .064)/1.15 var(--font-label); }
+.medal-bt em { font: 500 calc(var(--s) * .06)/1.15 var(--font-label); font-style: normal; opacity: .9; }
+.medal-bt i { font: 700 calc(var(--s) * .055)/1 var(--font-label); font-style: normal; letter-spacing: .06em; text-transform: uppercase; opacity: .8; margin-top: 2px; }
+/* reflexo especular: faixa que corre e segue o dedo */
+.medal-spec { transform: translateX(var(--shx, 0px)) skewX(-18deg); transition: transform .3s cubic-bezier(.16,1,.3,1); }
+.medal-sweep { animation: medalsweep 4.2s cubic-bezier(.65,0,.35,1) infinite; }
+@keyframes medalsweep { 0% { transform: translateX(-90px); } 55%, 100% { transform: translateX(110px); } }
+.medal-tw { transform-box: fill-box; transform-origin: center; animation: medaltw 2.6s cubic-bezier(.65,0,.35,1) infinite; animation-delay: var(--d, 0s); opacity: 0; }
+@keyframes medaltw { 0%, 70%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 82% { opacity: 1; transform: scale(1) rotate(45deg); } }
+.medal-card .medal-btn + b { margin-top: 6px; }
+/* Semana: dia sem treino */
+.evo-week-hex { width: 22px; height: 25px; background: var(--line); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+
+/* Momento de conquista (tela cheia) */
+.win { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); overflow: hidden; background: rgb(15 28 31 / .96); backdrop-filter: blur(24px) saturate(1.2); -webkit-backdrop-filter: blur(24px) saturate(1.2); animation: winin .4s cubic-bezier(.16,1,.3,1) both; }
+@keyframes winin { from { opacity: 0; } }
+.win-aura { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.win-aura i { position: absolute; width: 70vmin; aspect-ratio: 1; border-radius: 50%; filter: blur(60px); animation: auraf 14s ease-in-out infinite alternate; }
+.win-aura .c1 { background: #46b8ba; left: -15%; top: -20%; opacity: .55; }
+.win-aura .c2 { background: #e6b422; left: 50%; top: 30%; translate: -50% -50%; opacity: .45; animation-duration: 17s; }
+.win-aura .c3 { background: #9ad8d6; left: 5%; bottom: -30%; opacity: .4; animation-duration: 12s; }
+.win-box { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 340px; text-align: center; color: #f3f3f1; }
+.win-stage { position: relative; width: 200px; height: 200px; perspective: 800px; }
+.win-med { width: 100%; height: 100%; transform-style: preserve-3d; animation: winenter 1.5s linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017 19.4%,1.067,1.099 24.3%,1.108 26%,1.1,1.077 30.6%,1.006 38.1%,.983 41.4%,.978 45.4%,.993 53.5%,1.001 61.3%,1) both .1s; }
+@keyframes winenter { 0% { opacity: 0; transform: translateY(-40px) scale(.35) rotateY(-900deg); } 25% { opacity: 1; } 100% { transform: none; } }
+.win-burst { position: absolute; inset: -30px; pointer-events: none; }
+.win-burst b { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; background: #fff4c4; clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); opacity: 0; animation: winburst 1.1s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(.9s + var(--i) * 40ms); }
+@keyframes winburst { 0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(.2); } 30% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-130px) scale(1); } }
+.win-box h2 { font: 800 30px var(--font-display); letter-spacing: -.02em; margin: 28px 0 6px; color: #fff; }
+.win-box p { color: #dfe5e4; }
+.win-up { opacity: 0; transform: translateY(12px); animation: winup .7s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(1.1s + var(--i) * 90ms); }
+@keyframes winup { to { opacity: 1; transform: none; } }
+.win-go { margin-top: 24px; width: 100%; min-height: 56px; border: 0; border-radius: 12px; background: var(--limao); color: var(--navy); font: 600 16px var(--font-label); cursor: pointer; transition: transform .15s cubic-bezier(.34,1.56,.64,1); }
+.win-go:active { transform: scale(.97); }
+.win-go:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .medal-flip, .medal-btn[aria-pressed="true"] .medal-flip { transform: none; transition: none; }
+  .medal-tilt { transform: none !important; transition: none; }
+  .medal-side { backface-visibility: visible; -webkit-backface-visibility: visible; transition: opacity .35s linear; }
+  .medal-back { transform: none; opacity: 0; }
+  .medal-btn[aria-pressed="true"] .medal-back { opacity: 1; }
+  .medal-btn[aria-pressed="true"] .medal-front { opacity: 0; }
+  .medal-sweep, .medal-tw, .win-aura i, .win-burst b { animation: none; }
+  .medal-spec { transform: translateX(-40px) skewX(-18deg); transition: none; }
+  .win-med, .win-up { animation: winfade .4s linear both; }
+  @keyframes winfade { from { opacity: 0; } to { opacity: 1; transform: none; } }
+}
 .medal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 640px) { .medal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .medal-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 12px; border-radius: 20px; background: var(--surface); text-align: center; }
@@ -2012,7 +2073,7 @@ button.evo-sets-prev:hover, button.evo-sets-prev:focus-visible { background: var
 .done-aura .c2 { background: #e6b422; right: -20%; top: 10%; opacity: .55; animation-duration: 17s; }
 .done-aura .c3 { background: #9ad8d6; left: 10%; bottom: -40%; animation-duration: 12s; }
 .done-aura .c4 { background: #f26b4e; right: 0; bottom: -30%; width: 40%; opacity: .3; animation-duration: 19s; }
-@media (prefers-reduced-motion: reduce) { .medal-shine, .medal-drop, .done-aura i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .done-aura i { animation: none; } }
 
 /* ---------- Chat (proposta de Chat e Avisos) ---------- */
 .chat { display: flex; flex-direction: column; min-height: 60dvh; border-radius: 20px; background: var(--surface-2); overflow: hidden; }
@@ -2133,7 +2194,7 @@ button.evo-sets-prev:hover, button.evo-sets-prev:focus-visible { background: var
 .wn-meds .medal-card { gap: 6px; padding: 12px 4px; background: #fff; color: var(--navy); }
 .wn-meds .medal-card b { font-size: 15px; }
 .wn-meds .medal-card small { font-size: 12px; line-height: 1.2; color: #646c6e; }
-.wn-static .medal-shine { animation: none; }
+.wn-static .medal-sweep, .wn-static .medal-tw { animation: none; }
 .wn-story { width: 135px; height: 240px; border-radius: 14px; overflow: hidden; box-shadow: 0 16px 32px -16px rgb(15 28 31 / .45); transform: rotate(-3deg); }
 .wn-story svg { display: block; width: 100%; height: 100%; }
 .wn-play .wn-story { animation: wn-rise .8s var(--e-mola) both; }
