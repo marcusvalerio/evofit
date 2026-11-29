@@ -1,5 +1,5 @@
 "use client"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { ArrowLeft, Check, Flag, Link2, Medal, Play, PlayCircle, Share2, MessageCircle, Timer, Trophy, X } from "@/components/icons"
@@ -9,7 +9,8 @@ import type { Checkin, DemoData, Pain, Session, Sleep, Workout } from "@/lib/typ
 import { muscleVolume } from "@/lib/volume"
 import { supersets } from "@/lib/superset"
 import { discardSession, finishSession, startSession, uid, updateSet } from "@/lib/actions"
-import { medalsEarnedBy, type Medal as EvoMedal } from "@/lib/medals"
+import { createPortal } from "react-dom"
+import { medalsEarnedBy, medalsOf, type Medal as EvoMedal } from "@/lib/medals"
 import { HexMedal } from "@/components/medal"
 import { buildStoryData } from "@/lib/story-card"
 import { StoryShareSheet } from "@/components/story-share"
@@ -476,16 +477,20 @@ function Summary({ d, session, records, medals }: { d: DemoData; session: Sessio
   const [sharing, setSharing] = useState(false)
   const story = useMemo(() => buildStoryData(d, session, records), [d, session, records])
   const top = medals[medals.length - 1]
+  const [celebrating, setCelebrating] = useState(!!top)
+  const endWin = useCallback(() => setCelebrating(false), [])
+  const owned = useMemo(() => medalsOf(d, session.studentId).filter((m) => m.earned).length, [d, session.studentId])
   return (
     <div className="fade-in done-aura py-6 text-center">
+      {top && celebrating && <MedalWin medal={top} reason={medalReason(top, records)} owned={owned} onClose={endWin} />}
       <i className="c1" aria-hidden />
       <i className="c2" aria-hidden />
       <i className="c3" aria-hidden />
       <i className="c4" aria-hidden />
       <div className="relative mx-auto grid place-items-center">
-        <Confetti />
+        {!celebrating && <Confetti />}
         {top ? (
-          <HexMedal level={top.level} size={132} className="medal-drop" />
+          <HexMedal level={top.level} size={132} label={`Medalha ${top.title}`} />
         ) : (
           <div className="pop grid size-20 place-items-center rounded-[20px] bg-primary text-on-primary">
             <Trophy size={36} aria-hidden />
@@ -553,6 +558,82 @@ function Summary({ d, session, records, medals }: { d: DemoData; session: Sessio
       </div>
       <StoryShareSheet open={sharing} onClose={() => setSharing(false)} data={story} />
     </div>
+  )
+}
+
+/** Motivo da medalha em uma frase, com o que o aluno fez de verdade. */
+function medalReason(m: EvoMedal, records: PersonalRecord[]) {
+  const what =
+    m.level === "bronze"
+      ? "Você completou 10 treinos"
+      : m.level === "prata"
+        ? "Você treinou 4 semanas seguidas"
+        : m.level === "absoluto"
+          ? "Você completou 100 treinos"
+          : records[0]
+            ? `Você bateu um recorde pessoal no ${records[0].exerciseName.toLowerCase()}`
+            : "Você bateu um recorde pessoal"
+  return `${what} e conquistou a medalha ${m.title}.`
+}
+
+const BURST = Array.from({ length: 12 }, (_, i) => ({ i, a: i * 30 + (i % 2 ? 8 : -8) }))
+
+/** Momento de conquista em tela cheia: fundo desfocado, aura, medalha entra girando. */
+function MedalWin({ medal, reason, owned, onClose }: { medal: EvoMedal; reason: string; owned: number; onClose: () => void }) {
+  const go = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+    const t = setTimeout(() => go.current?.focus({ preventScroll: true }), reduce ? 50 : 1200)
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose()
+      if (e.key === "Tab") {
+        e.preventDefault()
+        go.current?.focus()
+      }
+    }
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    addEventListener("keydown", key)
+    haptic(30)
+    return () => {
+      clearTimeout(t)
+      removeEventListener("keydown", key)
+      document.body.style.overflow = overflow
+    }
+  }, [onClose])
+  return createPortal(
+    <div className="win" role="dialog" aria-modal="true" aria-labelledby="win-t" aria-describedby="win-d">
+      <div className="win-aura" aria-hidden>
+        <i className="c1" />
+        <i className="c2" />
+        <i className="c3" />
+      </div>
+      <div className="win-box">
+        <div className="win-stage">
+          <div className="win-burst" aria-hidden>
+            {BURST.map((b) => (
+              <b key={b.i} style={{ "--i": b.i, "--a": `${b.a}deg` } as CSSProperties} />
+            ))}
+          </div>
+          <div className="win-med">
+            <HexMedal level={medal.level} size={200} />
+          </div>
+        </div>
+        <h2 id="win-t" className="win-up" style={{ "--i": 0 } as CSSProperties}>
+          Parabéns!
+        </h2>
+        <p id="win-d" className="win-up" style={{ "--i": 1 } as CSSProperties}>
+          {reason}
+        </p>
+        <p className="win-up mt-1.5 text-[13px] opacity-80" style={{ "--i": 2 } as CSSProperties}>
+          Sua {owned}ª medalha de 4
+        </p>
+        <button ref={go} type="button" className="win-go win-up" style={{ "--i": 3 } as CSSProperties} onClick={onClose}>
+          Continuar
+        </button>
+      </div>
+    </div>,
+    document.body,
   )
 }
 
