@@ -1,0 +1,20 @@
+# Lembrete de água de hora em hora. O plano Hobby da Vercel só permite cron diário,
+# então o GitHub Actions chama a rota protegida pelo mesmo CRON_SECRET.
+# Precisa dos secrets do repositório: CRON_SECRET (igual ao da Vercel) e APP_URL (ex.: https://seu-dominio).
+name: Lembrete de água
+on:
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch:
+jobs:
+  agua:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Chamar /api/cron/agua
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ -z "$APP_URL" ]; then echo "Defina CRON_SECRET e APP_URL nos secrets do repositório."; exit 0; fi
+          curl -fsS --max-time 60 -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/agua"
