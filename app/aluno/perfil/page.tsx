@@ -6,6 +6,8 @@ import { sessionsOf } from "@/lib/metrics"
 import { longestWeekStreak, medalsOf } from "@/lib/medals"
 import { HexMedal } from "@/components/medal"
 import { Avatar, EmptyState } from "@/components/ui"
+import { WaterSettingsPanel } from "@/components/health-cards"
+import { PushToggle } from "@/components/push-toggle"
 
 export default function PerfilAlunoPage() {
   const { d, student } = useActiveStudent()
@@ -53,6 +55,11 @@ export default function PerfilAlunoPage() {
           </li>
         ))}
       </ul>
+
+      <WaterSettingsPanel studentId={student.id} />
+      <div className="mt-4">
+        <PushToggle />
+      </div>
     </div>
   )
 }

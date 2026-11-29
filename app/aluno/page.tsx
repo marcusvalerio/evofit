@@ -11,11 +11,14 @@ import { StudentChoices } from "@/components/student-shell"
 import { cx, EmptyState, Progress } from "@/components/ui"
 import { useToast } from "@/components/providers"
 import { getExercise } from "@/lib/catalog"
+import { useHealth } from "@/lib/health-client"
+import { WaterCard, WaterOnboarding, WeightCard } from "@/components/health-cards"
 
 export default function AlunoHome() {
   const { d, student } = useActiveStudent()
   const toast = useToast()
   const router = useRouter()
+  const health = useHealth(student?.id ?? null)
 
   if (!student) {
     return (
@@ -73,6 +76,9 @@ export default function AlunoHome() {
     router.push(`/aluno/treino/${workoutId}`)
   }
 
+  // primeira vez: passo do lembrete de água antes da tela inicial
+  if (health.loaded && !health.settings) return <WaterOnboarding h={health} />
+
   return (
     <div className="fade-in">
       <h1 className="t-h1">Bora treinar, {student.name.split(" ")[0]}</h1>
@@ -94,6 +100,12 @@ export default function AlunoHome() {
           <span>{wk >= student.weeklyTarget ? "meta batida" : "na semana"}</span>
           {streak > 0 && <span className="evo-week-streak">{streak} sem. seguidas</span>}
         </p>
+      </section>
+
+      {/* Água e peso ficam logo abaixo da frequência da semana. */}
+      <section className="mt-4" aria-label="Hoje">
+        <WaterCard h={health} />
+        <WeightCard h={health} assessments={d.assessments.filter((a) => a.studentId === student.id)} />
       </section>
 
       {next && (
