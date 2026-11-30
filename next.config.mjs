@@ -7,7 +7,12 @@ const nextConfig = {
   },
   // A página inicial é a landing estática (public/landing).
   async rewrites() {
-    return { beforeFiles: [{ source: "/", destination: "/landing/index.html" }] }
+    return {
+      beforeFiles: [
+        { source: "/", destination: "/landing/index.html" },
+        { source: "/personal", destination: "/landing/personal/index.html" },
+      ],
+    }
   },
   async headers() {
     return [
