@@ -212,6 +212,22 @@ export function updateSet(d: DemoData, sessionId: string, itemId: string, setInd
   }
 }
 
+/** Série extra no exercício (repete carga e reps da última). */
+export function addSet(d: DemoData, sessionId: string, itemId: string): DemoData {
+  return {
+    ...d,
+    sessions: d.sessions.map((s) => {
+      if (s.id !== sessionId || s.status !== "em_andamento") return s
+      const mine = s.sets.filter((x) => x.itemId === itemId)
+      const last = mine[mine.length - 1]
+      if (!last) return s
+      const extra: SetLog = { ...last, setIndex: Math.max(...mine.map((x) => x.setIndex)) + 1, done: false }
+      const at = s.sets.lastIndexOf(last) + 1
+      return { ...s, sets: [...s.sets.slice(0, at), extra, ...s.sets.slice(at)] }
+    }),
+  }
+}
+
 export function finishSession(d: DemoData, sessionId: string, note = "", checkin: Checkin | null = null): DemoData {
   return {
     ...d,
