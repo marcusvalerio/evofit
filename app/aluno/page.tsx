@@ -14,7 +14,7 @@ import { cx, EmptyState, Progress } from "@/components/ui"
 import { useToast } from "@/components/providers"
 import { getExercise } from "@/lib/catalog"
 import { useHealth } from "@/lib/health-client"
-import { WeightCard } from "@/components/health-cards"
+import { WaterCard, WaterOnboarding, WeightCard } from "@/components/health-cards"
 
 export default function AlunoHome() {
   const { d, student } = useActiveStudent()
@@ -73,6 +73,9 @@ export default function AlunoHome() {
     router.push(`/aluno/treino/${workoutId}`)
   }
 
+  // primeira vez: passo do lembrete de água antes da tela inicial
+  if (health.loaded && !health.settings) return <WaterOnboarding h={health} />
+
   return (
     <div className="fade-in">
       <h1 className="t-h1">Bora treinar, {student.name.split(" ")[0]}</h1>
@@ -96,8 +99,9 @@ export default function AlunoHome() {
         </p>
       </section>
 
-      {/* Peso fica logo abaixo da frequência da semana. */}
-      <section className="mt-4" aria-label="Hoje">
+      {/* Água e peso ficam logo abaixo da frequência da semana. */}
+      <section className="mt-4 grid gap-3" aria-label="Hoje">
+        <WaterCard h={health} />
         <WeightCard h={health} assessments={d.assessments.filter((a) => a.studentId === student.id)} />
       </section>
 

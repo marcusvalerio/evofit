@@ -9,6 +9,7 @@ import { FlipMedal } from "@/components/medal"
 const medalDateFmt = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric" })
 const fmtMedalDate = (iso: string) => medalDateFmt.format(new Date(iso)).replace(/\./g, "").replace(/ de /g, " ")
 import { Avatar, EmptyState } from "@/components/ui"
+import { WaterSettingsPanel } from "@/components/health-cards"
 import { PushToggle } from "@/components/push-toggle"
 
 export default function PerfilAlunoPage() {
@@ -80,6 +81,7 @@ export default function PerfilAlunoPage() {
         })}
       </ul>
 
+      <WaterSettingsPanel studentId={student.id} />
       <div className="mt-4">
         <PushToggle />
       </div>

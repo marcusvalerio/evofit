@@ -57,7 +57,7 @@ let bia: Acc
 
 beforeAll(async () => {
   db = await pglite()
-  expect(await migrate(db)).toEqual(["001_init.sql", "002_assessments_phone.sql", "003_student_credentials.sql", "0042_exercise_illustrations.sql", "004_fees_checkin.sql", "005_admin.sql", "006_contacts_admin_flag.sql", "007_workout_dates.sql", "008_billing.sql", "009_admin_access.sql", "010_admin_team_notes.sql", "011_whatsapp.sql", "012_whatsapp_leads.sql", "013_reset_terms.sql", "014_errors_email.sql", "015_messages_consent.sql", "016_messages.sql", "017_chat_hours_push.sql", "018_trainer_photo.sql", "019_water_weight.sql"])
+  expect(await migrate(db)).toEqual(["001_init.sql", "002_assessments_phone.sql", "003_student_credentials.sql", "0042_exercise_illustrations.sql", "004_fees_checkin.sql", "005_admin.sql", "006_contacts_admin_flag.sql", "007_workout_dates.sql", "008_billing.sql", "009_admin_access.sql", "010_admin_team_notes.sql", "011_whatsapp.sql", "012_whatsapp_leads.sql", "013_reset_terms.sql", "014_errors_email.sql", "015_messages_consent.sql", "016_messages.sql", "017_chat_hours_push.sql", "018_trainer_photo.sql", "019_water_weight.sql", "020_water_hours.sql"])
   ana = await signup("Ana Personal", "ana@exemplo.com")
   bia = await signup("Bia Personal", "bia@exemplo.com")
 }, 60_000)
@@ -241,24 +241,45 @@ describe("aluno com convite", () => {
     await expectStatus(withTenant(ta, (q) => Chat.setHours(q, ta, { always: false, from: 2000, to: 0, days: 0 }), db), 400)
   })
 
-  it("peso: aluno registra o próprio; personal lê e define o peso alvo", async () => {
+  it("água e peso: aluno registra os próprios; personal lê e define o peso alvo", async () => {
     const ta = tenant(ana) as Extract<ReturnType<typeof tenant>, { role: "trainer" }>
     const tc = tenant(carlos) as Extract<ReturnType<typeof tenant>, { role: "student" }>
+    const day = "2026-11-29"
     await withTenant(tc, async (q) => {
+      await Health.addCup(q, tc, day)
+      await Health.addCup(q, tc, day)
+      await Health.undoCup(q, tc, day)
+      await Health.saveWaterSettings(q, tc, { goalMl: 2000, remind: true, hours: [16, 9] }, "America/Sao_Paulo")
       await Health.addWeight(q, tc, 80.25)
     }, db)
     await expectStatus(withTenant(tc, (q) => Health.addWeight(q, tc, 500), db), 400)
+    await expectStatus(withTenant(tc, (q) => Health.saveWaterSettings(q, tc, { goalMl: 2000, remind: true, hours: [10] }, null), db), 400)
     // aluno não define o peso alvo nem grava para outro aluno
     await expectStatus(withTenant(tc, (q) => Health.setTargetWeight(q, ana.trainerId, "al-carlos", 70), db), 404)
-    await expect(withTenant(tc, (q) => q.query("insert into weight_logs (trainer_id, student_id, kg) values ($1, 'al-duda', 70)", [ana.trainerId]), db)).rejects.toThrow()
+    await expect(withTenant(tc, (q) => q.query("insert into water_logs (trainer_id, student_id, day, ml) values ($1, 'al-duda', $2, 250)", [ana.trainerId, day]), db)).rejects.toThrow()
     await withTenant(ta, (q) => Health.setTargetWeight(q, ana.trainerId, "al-carlos", 74), db)
     // personal lê, mas não registra pelo aluno
-    const seen = await withTenant(ta, (q) => Health.loadHealth(q, ana.trainerId, "al-carlos"), db)
-    expect(seen).toMatchObject({ weights: [{ kg: 80.3 }], target: 74 })
-    await expect(withTenant(ta, (q) => q.query("insert into weight_logs (trainer_id, student_id, kg) values ($1, 'al-carlos', 70)", [ana.trainerId]), db)).rejects.toThrow()
+    const seen = await withTenant(ta, (q) => Health.loadHealth(q, ana.trainerId, "al-carlos", day), db)
+    expect(seen).toMatchObject({ logs: [{ ml: 250, day }], settings: { goalMl: 2000, remind: true, hours: [9, 16] }, weights: [{ kg: 80.3 }], target: 74 })
+    await expect(withTenant(ta, (q) => q.query("insert into water_logs (trainer_id, student_id, day, ml) values ($1, 'al-carlos', $2, 250)", [ana.trainerId, day]), db)).rejects.toThrow()
     // outro personal não vê (mesmo com um aluno de mesmo id)
-    const other = await withTenant(tenant(bia), (q) => q.query("select count(*)::int as n from weight_logs"), db)
-    expect(other.rows.map((r) => (r as { n: number }).n)).toEqual([0])
+    const other = await withTenant(tenant(bia), (q) => q.query("select count(*)::int as n from water_logs union all select count(*)::int from weight_logs union all select count(*)::int from water_settings"), db)
+    expect(other.rows.map((r) => (r as { n: number }).n)).toEqual([0, 0, 0])
+    // cron: sem push ativo ninguém é candidato
+    expect(await Health.waterReminders(db, new Date("2026-11-29T12:05:00Z"))).toMatchObject({ candidates: 0, due: 0 })
+    await db.tx((q) => q.query("insert into push_subscriptions (endpoint, user_id, p256dh, auth) select 'https://push.test/carlos', id, 'k', 'a' from users where student_id = 'al-carlos'"))
+    // 13:20 UTC = 10h em São Paulo: hora não escolhida
+    expect(await Health.waterReminders(db, new Date("2026-11-29T13:20:00Z"))).toMatchObject({ candidates: 1, due: 0 })
+    // 12:05 UTC = 9h em São Paulo: envia uma vez; o mesmo cron de novo na mesma hora não duplica
+    const now = new Date("2026-11-29T12:05:00Z")
+    expect(await Health.waterReminders(db, now)).toMatchObject({ candidates: 1, due: 1 })
+    expect(await Health.waterReminders(db, new Date("2026-11-29T12:40:00Z"))).toMatchObject({ due: 0 })
+    const last = await db.tx((q) => q.query<{ t: string }>("select last_push_at as t from water_settings where student_id = 'al-carlos'"))
+    expect(new Date(last.rows[0].t).toISOString()).toBe(now.toISOString())
+    // meta batida às 16h: não envia
+    for (let i = 0; i < 8; i++) await withTenant(tc, (q) => Health.addCup(q, tc, day), db)
+    expect(await Health.waterReminders(db, new Date("2026-11-29T19:01:00Z"))).toMatchObject({ due: 0 })
+    await db.tx((q) => q.query("delete from push_subscriptions where endpoint = 'https://push.test/carlos'"))
   })
 
   it("aluno registra o treino; personal acompanha", async () => {
