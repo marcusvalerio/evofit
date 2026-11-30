@@ -2253,25 +2253,13 @@ button.evo-sets-prev:hover, button.evo-sets-prev:focus-visible { background: var
 @keyframes chat-in { from { transform: translateX(24px); opacity: 0 } to { transform: none; opacity: 1 } }
 @media (prefers-reduced-motion: reduce) { .chat-screen { animation: none; } }
 
-/* Água e peso (tela inicial do aluno) */
+/* Peso (tela inicial do aluno) */
 .evo-hc { padding: 16px; }
 .evo-hc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
 .evo-hc-head h3 { margin: 0; font-size: 0.875rem; font-weight: 600; }
 .evo-hc-big { font-size: 2rem; font-weight: 600; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
 .evo-hc-big small { font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--fg-muted); }
 .evo-hc-sub { margin-top: 4px; font-size: 0.8125rem; color: var(--fg-muted); }
-.evo-water .evo-hc-sub { white-space: nowrap; }
-.evo-hc-plus { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--limao); color: #0f1c1f; transition: transform 0.12s ease; }
-.evo-hc-plus:active { transform: scale(0.94); }
-.evo-hc-plus:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.evo-hc-link { margin-top: 4px; padding: 8px 0 0; font-size: 0.8125rem; font-weight: 600; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
-.evo-water { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
-.evo-ring { width: 64px; height: 64px; flex: none; }
-.evo-ring .bg { stroke: var(--surface-2); }
-.evo-ring .fg { stroke: var(--verde-agua); transition: stroke-dashoffset 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), stroke 0.3s; }
-.evo-ring.is-done .fg { stroke: var(--dourado); }
-.evo-ring text { font-size: 12px; font-weight: 600; fill: var(--fg); font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) { .evo-ring .fg { transition: none; } }
 .evo-weight-head { display: flex; gap: 24px; margin-top: 8px; }
 .evo-ruler-wrap { position: relative; margin-top: 4px; }
 .evo-ruler-wrap::before, .evo-ruler-wrap::after { content: ""; position: absolute; top: 0; bottom: 0; width: 16px; z-index: 1; pointer-events: none; }
@@ -2294,18 +2282,37 @@ button.evo-sets-prev:hover, button.evo-sets-prev:focus-visible { background: var
 :root[data-theme="dark"] .evo-pill.is-gold { color: #f2cf6b; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .evo-pill.is-gold { color: #f2cf6b; } }
 
-/* Formulário do lembrete de água */
-.evo-wf { padding: 4px 16px; }
-.evo-wf-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; border-top: 1px solid var(--line); font-size: 0.9375rem; }
-.evo-wf > .evo-wf-row:first-child { border-top: 0; }
-.evo-wf-off { opacity: 0.4; }
-.evo-wf-select { width: auto; min-width: 6.5rem; font-variant-numeric: tabular-nums; }
-.evo-stepper { display: inline-flex; align-items: center; gap: 8px; }
-.evo-stepper button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 1.125rem; font-weight: 600; }
-.evo-stepper button:disabled { cursor: default; }
-.evo-stepper output { min-width: 3.5rem; text-align: center; font-weight: 600; }
-.evo-switch { position: relative; width: 48px; height: 28px; flex: none; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); transition: background-color 0.2s; }
-.evo-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 999px; background: #fff; box-shadow: var(--shadow); transition: left 0.2s; }
-.evo-switch[aria-checked="true"] { background: var(--accent-text); }
-.evo-switch[aria-checked="true"]::after { left: 22px; }
 .evo-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Abertura do app (components/splash.tsx). Curvas do DS: --eo, --io, --sp (landing). */
+.evo-splash { display: none; }
+:root[data-splash="on"] .evo-splash, :root[data-splash="skip"] .evo-splash {
+  --s-eo: cubic-bezier(.16, 1, .3, 1); --s-io: cubic-bezier(.65, 0, .35, 1); --s-sp: cubic-bezier(.34, 1.56, .64, 1);
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background: #0f1c1f; color: #f4f3f1; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  animation: spl-out .36s var(--s-io) 1.2s both;
+}
+:root[data-theme="light"] .evo-splash { background: var(--bg); color: #0f1c1f; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .evo-splash { background: var(--bg); color: #0f1c1f; } }
+:root[data-splash="skip"] .evo-splash { animation: spl-out .18s var(--s-io) both; }
+/* marca 56 + respiro 14 + nome 152: começa deslocada (14 + 152) / 2 para a marca ficar no centro */
+.evo-splash-row { display: flex; align-items: center; gap: 14px; animation: spl-slide .52s var(--s-eo) .5s both; }
+.evo-splash-mark { width: 56px; height: 56px; flex: none; overflow: visible; animation: spl-in .4s var(--s-eo) both, spl-pulse .32s var(--s-sp) .26s; }
+.evo-splash-mark .a1 { animation: spl-a1 1.1s var(--s-eo) both; }
+.evo-splash-mark .a2 { animation: spl-a2 1.1s var(--s-eo) both; }
+.evo-splash-mark .a3 { animation: spl-a3 1.1s var(--s-eo) both; }
+.evo-splash-word { height: 34px; width: 152px; flex: none; overflow: visible; animation: spl-reveal .5s var(--s-eo) .62s both; }
+@keyframes spl-in { from { opacity: 0; transform: scale(.82); } }
+@keyframes spl-pulse { 50% { transform: scale(1.07); } }
+@keyframes spl-slide { from { transform: translateX(83px); } }
+@keyframes spl-reveal { from { clip-path: inset(-10% 100% -10% 0); transform: translateX(-10px); } to { clip-path: inset(-10% -2% -10% 0); } }
+@keyframes spl-out { to { opacity: 0; visibility: hidden; } }
+@keyframes spl-a1 { from { transform: translate(-14px, -10px); } }
+@keyframes spl-a2 { from { transform: translate(14px, -12px); } }
+@keyframes spl-a3 { from { transform: translate(-6px, 16px); } }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-splash="on"] .evo-splash { animation: spl-rm .9s linear both; }
+  .evo-splash-row, .evo-splash-mark, .evo-splash-mark circle, .evo-splash-word { animation: none !important; }
+  @keyframes spl-rm { 0% { opacity: 0; } 20%, 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+}

@@ -27,11 +27,14 @@ export const viewport: Viewport = {
 /** Aplica o tema salvo antes da pintura, evitando flash de tema incorreto. */
 const themeScript = `try{var t=localStorage.getItem("evofit:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`
 
+/** Abertura: só na primeira carga da aba numa área do app (ver components/splash.tsx). */
+const splashScript = `try{if(/^\\/(aluno|studio|admin)(\\/|$)/.test(location.pathname)&&!sessionStorage.getItem("evofit:abertura")){sessionStorage.setItem("evofit:abertura","1");document.documentElement.dataset.splash="on"}}catch(e){}`
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + splashScript }} />
       </head>
       <body>
         <Providers demo={demoEnabled()}>
