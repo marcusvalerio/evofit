@@ -28,6 +28,8 @@ export interface AccountInfo {
   hasAccess?: boolean
   /** Quando a conta foi criada (ISO); usado para não mostrar Novidades a conta nova. */
   createdAt?: string
+  /** Conta de quem treina sem personal (monta as próprias fichas). */
+  solo?: boolean
 }
 
 export type SyncStatus = "idle" | "saving" | "error" | "offline"
