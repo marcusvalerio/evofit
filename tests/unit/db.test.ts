@@ -307,6 +307,16 @@ describe("aluno com convite", () => {
     await expectStatus(run({ sessions: { upsert: [{ ...base, studentId: "al-carlos", workoutId: "tr-duda" }], delete: [] } }), 403)
     // personal não pode apagar treino concluído
     await expectStatus(withTenant(tenant(ana), (q) => applyChanges(q, tenant(ana), { sessions: { upsert: [], delete: ["se-1"] } }), db), 403)
+    // aluno com personal segue a prescrição: nem série a mais nem exercício fora da ficha
+    const strict = (c: Parameters<typeof applyChanges>[2]) => withTenant(tenant(carlos), (q) => applyChanges(q, tenant(carlos), c, { strictSets: true }), db)
+    const ficha = d.workouts.find((w) => w.id === "tr-a")!
+    const item = ficha.items[0]
+    const set = (itemId: string, setIndex: number) => ({ itemId, exerciseId: item.exerciseId, exerciseName: "x", setIndex, reps: 8, load: 20, done: false })
+    const nova = { ...base, id: "se-y", studentId: "al-carlos", workoutId: "tr-a" }
+    await expectStatus(strict({ sessions: { upsert: [{ ...nova, sets: [set(item.id, item.sets)] }], delete: [] } }), 403)
+    await expectStatus(strict({ sessions: { upsert: [{ ...nova, sets: [set("item-inventado", 0)] }], delete: [] } }), 403)
+    await strict({ sessions: { upsert: [{ ...nova, sets: [set(item.id, item.sets - 1)] }], delete: [] } })
+    await strict({ sessions: { upsert: [], delete: ["se-y"] } })
   })
 
   it("avaliações e telefone: personal grava, aluno só lê as próprias", async () => {
