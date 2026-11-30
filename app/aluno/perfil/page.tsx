@@ -10,6 +10,8 @@ const medalDateFmt = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "
 const fmtMedalDate = (iso: string) => medalDateFmt.format(new Date(iso)).replace(/\./g, "").replace(/ de /g, " ")
 import { Avatar, EmptyState } from "@/components/ui"
 import { PushToggle } from "@/components/push-toggle"
+import { MonthList } from "@/components/month-recap"
+import { monthsWithWorkouts } from "@/lib/month-recap"
 
 export default function PerfilAlunoPage() {
   const { d, student } = useActiveStudent()
@@ -79,6 +81,9 @@ export default function PerfilAlunoPage() {
           )
         })}
       </ul>
+
+      <h2 className="t-eyebrow mt-8">Sua evolução por mês</h2>
+      <MonthList months={monthsWithWorkouts(d, student.id)} hrefOf={(k) => `/aluno/evolucao/${k}`} />
 
       <div className="mt-4">
         <PushToggle />

@@ -485,7 +485,7 @@ export async function renderStory(t: StoryTemplate, data: StoryData, photo: Stor
 }
 
 /** Compartilha o PNG pelo menu do celular; sem suporte, baixa o arquivo. */
-export async function shareStoryPng(blob: Blob, t: StoryTemplate) {
+export async function shareStoryPng(blob: Blob, t: StoryTemplate | "mes") {
   const file = new File([blob], `evofit-${t}.png`, { type: "image/png" })
   if (typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] })) {
     try {
@@ -503,4 +503,107 @@ export async function shareStoryPng(blob: Blob, t: StoryTemplate) {
   a.remove()
   setTimeout(() => URL.revokeObjectURL(a.href), 2000)
   return "downloaded" as const
+}
+
+/* ---------- Modelo "Mês" (resumo mensal) ---------- */
+
+export const MONTH_TEMPLATE = { name: "Mês", hint: "O resumo do seu mês" }
+
+export interface MonthStoryData {
+  monthName: string
+  year: string
+  workouts: number
+  days: number
+  minutes: number
+  volumeKg: number
+  weeks: number[]
+  records: number
+  medals: number
+  levels: Partial<Record<MuscleKey, number>>
+}
+
+export function monthStoryAlt(m: MonthStoryData) {
+  return `Story modelo Mês: ${m.monthName} de ${m.year}, ${m.workouts} treinos em ${m.days} dias, ${m.minutes} minutos, volume ${formatKg(m.volumeKg, true)}${m.records ? `, ${m.records} recordes` : ""}${m.medals ? `, ${m.medals} medalhas` : ""}.`
+}
+
+/** Desenha o resumo do mês no canvas 1080 × 1920 (mesmo fundo e vidro dos outros modelos). */
+export function drawMonthStory(c: HTMLCanvasElement, m: MonthStoryData) {
+  c.width = W
+  c.height = H
+  const x = c.getContext("2d")
+  if (!x) return
+  x.textBaseline = "alphabetic"
+  x.textAlign = "left"
+  background(x, null)
+  const card = { x: 60, y: SAFE.top + 40, w: 960, h: BOTTOM - SAFE.top - 40 }
+  glass(x, card)
+  const X = card.x + 56
+  const R = card.x + card.w - 56
+  let y = card.y + 56
+  brand(x, X, y, C.cotton)
+  x.fillStyle = C.muted
+  x.font = F(500, 34, "label")
+  x.textAlign = "right"
+  x.fillText(m.year, R, y + 38)
+  x.textAlign = "left"
+  y += 200
+  x.fillStyle = C.cotton
+  x.font = F(500, 120, "num")
+  x.fillText(fit(x, m.monthName, R - X), X, y)
+  x.fillStyle = C.agua
+  x.font = F(500, 40, "label")
+  x.fillText("em evolução", X, y + 64)
+  y += 170
+  const stats: [string, string][] = [
+    ["Treinos", String(m.workouts)],
+    ["Dias treinados", String(m.days)],
+    ["Tempo", m.minutes >= 60 ? `${Math.floor(m.minutes / 60)}h${String(m.minutes % 60).padStart(2, "0")}` : `${m.minutes} min`],
+    ["Volume", m.volumeKg ? formatKg(m.volumeKg, true) : "—"],
+  ]
+  stats.forEach(([l, v], i) => {
+    const sx = X + (i % 2) * 440
+    const sy = y + Math.floor(i / 2) * 170
+    x.fillStyle = C.muted
+    x.font = F(500, 34, "label")
+    x.fillText(l, sx, sy)
+    x.fillStyle = C.cotton
+    x.font = F(500, 84, "num")
+    x.fillText(v, sx, sy + 94)
+  })
+  y += 330
+  const max = Math.max(1, ...m.weeks)
+  const n = Math.max(1, m.weeks.length)
+  const bw = (R - X - (n - 1) * 20) / n
+  m.weeks.forEach((v, i) => {
+    const h = 16 + (v / max) * 120
+    x.fillStyle = v ? C.agua : "rgba(244,243,241,.16)"
+    x.beginPath()
+    x.roundRect(X + i * (bw + 20), y + 136 - h, bw, h, 14)
+    x.fill()
+  })
+  x.fillStyle = C.muted
+  x.font = F(500, 30, "label")
+  x.fillText("treinos por semana", X, y + 186)
+  y += 230
+  const k = 0.62
+  figure(x, FRONT, m.levels, X, y, k)
+  figure(x, BACK, m.levels, X + 140, y, k)
+  x.textAlign = "right"
+  const badge = (v: number, one: string, more: string, by: number) => {
+    x.fillStyle = C.ouro
+    x.font = F(500, 84, "num")
+    x.fillText(String(v), R, by)
+    x.font = F(600, 32, "label")
+    x.fillText(v === 1 ? one : more, R, by + 46)
+  }
+  if (m.records) badge(m.records, "recorde", "recordes", y + 100)
+  if (m.medals) badge(m.medals, "medalha", "medalhas", y + (m.records ? 240 : 100))
+  x.textAlign = "left"
+}
+
+export async function renderMonthStory(m: MonthStoryData) {
+  await loadStoryFonts()
+  const c = document.createElement("canvas")
+  drawMonthStory(c, m)
+  return new Promise<Blob | null>((ok) => c.toBlob(ok, "image/png"))
 }
