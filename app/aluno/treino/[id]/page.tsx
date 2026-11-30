@@ -2,13 +2,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
-import { ArrowLeft, Check, Flag, Link2, Medal, Play, PlayCircle, Share2, MessageCircle, Timer, Trophy, X } from "@/components/icons"
+import { ArrowLeft, Check, ChevronDown, ChevronRight, Flag, History, Link2, Medal, MoreVertical, Pause, Play, PlayCircle, Plus, Share2, MessageCircle, Trophy } from "@/components/icons"
 import { update } from "@/lib/store"
 import { useActiveStudent } from "@/lib/use-student"
 import type { Checkin, DemoData, Pain, Session, Sleep, Workout } from "@/lib/types"
-import { muscleVolume } from "@/lib/volume"
+import { muscleVolume, volumeLevels } from "@/lib/volume"
+import { BodyMap } from "@/components/body-map"
 import { supersets } from "@/lib/superset"
-import { discardSession, finishSession, startSession, uid, updateSet } from "@/lib/actions"
+import { addSet, discardSession, finishSession, startSession, uid, updateSet } from "@/lib/actions"
 import { createPortal } from "react-dom"
 import { medalsEarnedBy, medalsOf, type Medal as EvoMedal } from "@/lib/medals"
 import { HexMedal } from "@/components/medal"
@@ -16,7 +17,7 @@ import { buildStoryData } from "@/lib/story-card"
 import { StoryShareSheet } from "@/components/story-share"
 import { inProgressSession, personalRecords, previousSets, sessionProgress, sessionVolume, type PersonalRecord } from "@/lib/metrics"
 import { durationMin } from "@/lib/date"
-import { ConfirmDialog, Field, Modal, NotFoundState, Progress, cx } from "@/components/ui"
+import { ConfirmDialog, Field, Modal, NotFoundState, cx } from "@/components/ui"
 import { useToast } from "@/components/providers"
 import { getExercise } from "@/lib/catalog"
 import { parseVideoUrl } from "@/lib/video"
@@ -164,17 +165,21 @@ function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Wo
   const router = useRouter()
   const toast = useToast()
   const [restUntil, setRestUntil] = useState<number | null>(null)
+  const [restPaused, setRestPaused] = useState<number | null>(null)
   const [restTotal, setRestTotal] = useState(0)
   const [finishing, setFinishing] = useState(false)
   const [discarding, setDiscarding] = useState(false)
   const [note, setNote] = useState("")
   const [checkin, setCheckin] = useState<Checkin>({ effort: null, pain: null, sleep: null })
   const [howTo, setHowTo] = useState<string | null>(null)
+  const [menu, setMenu] = useState<string | null>(null)
   const now = useNow(true)
   const alerted = useRef(false)
   const progress = sessionProgress(session)
+  const volume = sessionVolume(session)
   const elapsed = Math.floor((now - new Date(session.startedAt).getTime()) / 1000)
-  const restLeft = restUntil ? Math.ceil((restUntil - now) / 1000) : null
+  const restLeft = restPaused !== null ? Math.ceil(restPaused / 1000) : restUntil ? Math.ceil((restUntil - now) / 1000) : null
+  const levels = useMemo(() => volumeLevels(muscleVolume(d, workout.items)), [d, workout.items])
 
   useEffect(() => {
     if (restLeft !== null && restLeft <= 0 && !alerted.current) {
@@ -186,11 +191,18 @@ function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Wo
   // Itens na ordem prescrita; itens removidos da ficha após o início continuam na sessão.
   const order = useMemo(() => [...new Set(session.sets.map((s) => s.itemId))], [session.sets])
   const itemById = new Map(workout.items.map((i) => [i.id, i]))
+  // Só um exercício aberto por vez: começa no primeiro com séries pendentes.
+  const [open, setOpen] = useState<string | null>(() => session.sets.find((s) => !s.done)?.itemId ?? session.sets[0]?.itemId ?? null)
 
   const slots = useMemo(() => {
     const groupOf = new Map(workout.items.map((i) => [i.id, i.group]))
     return supersets(order.map((id) => ({ id, group: groupOf.get(id) })))
   }, [order, workout.items])
+
+  const stopRest = () => {
+    setRestUntil(null)
+    setRestPaused(null)
+  }
 
   const toggleSet = useCallback(
     (itemId: string, setIndex: number, done: boolean, restSec: number) => {
@@ -200,16 +212,22 @@ function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Wo
       const slot = slots.get(itemId)
       const pending = (id: string) => session.sets.some((s) => s.itemId === id && !s.done && !(s.itemId === itemId && s.setIndex === setIndex))
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      const goTo = (id: string) => setTimeout(() => document.getElementById(`item-${id}`)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), 450)
+      const goTo = (id: string) =>
+        setTimeout(() => {
+          setOpen(id)
+          requestAnimationFrame(() => document.getElementById(`item-${id}`)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }))
+        }, 450)
       // Conjugado: sem descanso entre os exercícios do grupo; segue direto para o próximo.
       if (slot && !slot.isLast) {
         setRestUntil(null)
+        setRestPaused(null)
         if (slot.nextId) goTo(slot.nextId)
         return
       }
       if (restSec > 0) {
         alerted.current = false
         setRestTotal(restSec)
+        setRestPaused(null)
         setRestUntil(Date.now() + restSec * 1000)
       }
       // Fim da rodada do conjugado: volta ao primeiro exercício do grupo que ainda tem séries.
@@ -217,7 +235,7 @@ function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Wo
         const first = order.find((id) => slots.get(id)?.letter === slot.letter && pending(id))
         if (first) return void goTo(first)
       }
-      // Fechou o exercício: rola suavemente até o próximo pendente.
+      // Fechou o exercício: abre e rola até o próximo pendente.
       if (!pending(itemId)) {
         const next = session.sets.find((s) => s.itemId !== itemId && !s.done)
         if (next) goTo(next.itemId)
@@ -226,181 +244,222 @@ function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Wo
     [session.id, session.sets, slots, order],
   )
 
+  const allDone = progress.done === progress.total
+  const menuSets = menu ? session.sets.filter((s) => s.itemId === menu) : []
+  const menuPrev = menuSets[0] ? previousSets(d, session.studentId, menuSets[0].exerciseId, session.startedAt) : []
+  const menuItem = menu ? itemById.get(menu) : undefined
+  const resting = restLeft !== null && restLeft > -5
+
   return (
-    <div>
-      <div className="sticky top-[calc(var(--safe-top)+3.5rem)] z-20 -mx-4 mb-4 border-b border-line bg-bg px-4 py-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="truncate font-bold">{workout.name}</p>
-            <p className="text-sm text-muted tabular">
-              <Timer size={13} aria-hidden className="mr-1 inline" />
-              {mmss(elapsed)} · {progress.done}/{progress.total} séries
-            </p>
-          </div>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDiscarding(true)}>
-            <X size={16} aria-hidden /> Sair
+    <div className={cx("evo-run", resting && "is-resting")}>
+      <header className="evo-run-top sticky top-[calc(var(--safe-top)+3.5rem)] z-20 -mx-4 mb-3 px-4">
+        <div className="evo-run-bar">
+          <Link href="/aluno" className="evo-run-ic" aria-label="Minimizar: o treino continua em andamento">
+            <ChevronDown size={22} aria-hidden />
+          </Link>
+          <h1 className="evo-run-title">{workout.name}</h1>
+          <button type="button" className={cx("evo-run-finish", allDone && "shine")} onClick={() => setFinishing(true)}>
+            Finalizar
           </button>
         </div>
-        <div className="mt-2">
-          <Progress value={progress.pct} label={`${progress.done} de ${progress.total} séries concluídas`} />
+        <div className="evo-run-stats">
+          <dl className="evo-run-dl">
+            <div>
+              <dt>Duração</dt>
+              <dd className="is-live tabular">{mmss(elapsed)}</dd>
+            </div>
+            <div>
+              <dt>Volume</dt>
+              <dd className="tabular">
+                {volume >= 1000 ? `${(volume / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}k` : Math.round(volume)}
+                <small> kg</small>
+              </dd>
+            </div>
+            <div>
+              <dt>Séries</dt>
+              <dd className="tabular" aria-label={`${progress.done} de ${progress.total}`}>
+                {progress.done}
+                <small>/{progress.total}</small>
+              </dd>
+            </div>
+          </dl>
+          <BodyMap levels={levels} compact className="evo-run-body" />
         </div>
-      </div>
+        <div className="evo-run-prog" aria-hidden>
+          <i style={{ transform: `scaleX(${progress.pct / 100})` }} />
+        </div>
+      </header>
 
-      <ol className="space-y-3">
+      <ol className="evo-exs">
         {order.map((itemId, idx) => {
           const sets = session.sets.filter((s) => s.itemId === itemId)
           const item = itemById.get(itemId)
           const ex = getExercise(d, sets[0].exerciseId)
-          const allDone = sets.every((s) => s.done)
+          const done = sets.filter((s) => s.done).length
+          const exDone = done === sets.length
           const restSec = item?.restSec ?? 60
-          const prev = previousSets(d, session.studentId, sets[0].exerciseId, session.startedAt)
           const slot = slots.get(itemId)
-          const nextName = slot?.nextId ? session.sets.find((s) => s.itemId === slot.nextId)?.exerciseName : null
+          const isOpen = open === itemId
+          const name = sets[0].exerciseName
+          const panel = `ex-panel-${itemId}`
+          const thumb = ex ? <ExerciseThumb ex={ex} className="evo-ex-img" /> : <span className="thumb evo-ex-img" />
+          const more = (
+            <button type="button" className="evo-ex-ic" onClick={() => setMenu(itemId)} aria-haspopup="dialog" aria-label={`Mais opções de ${name}`}>
+              <MoreVertical size={20} aria-hidden />
+            </button>
+          )
           return (
-            <li key={itemId} id={`item-${itemId}`} className={cx("evo-lift scroll-mt-28", allDone && "is-done", slot && "evo-superset", slot && slot.position > 1 && "is-cont", slot && !slot.isLast && "is-linked")}>
+            <li key={itemId} id={`item-${itemId}`} className={cx("evo-ex scroll-mt-52", isOpen && "is-open", exDone && "is-done", slot && "evo-superset", slot && slot.position > 1 && "is-cont", slot && !slot.isLast && "is-linked")}>
               {slot?.position === 1 && (
                 <p className="evo-superset-tag">
-                  <Link2 size={14} aria-hidden /> Conjugado {slot.letter} · faça os {slot.size} em sequência, descanse no fim
+                  <Link2 size={14} aria-hidden /> Conjugado {slot.letter} · faça os {slot.size} em sequência
                 </p>
               )}
-              <div className="evo-lift-head">
-                <button type="button" className="evo-lift-thumb" onClick={() => setHowTo(sets[0].exerciseId)} aria-label={`Como fazer: ${sets[0].exerciseName}`}>
-                  {ex ? <ExerciseThumb ex={ex} className="w-12" /> : <span className="thumb w-12" />}
-                  {allDone && (
-                    <span className="evo-lift-check pop">
-                      <Check size={12} strokeWidth={2.25} aria-label="concluído" />
-                    </span>
-                  )}
-                </button>
-                <div className="min-w-0 flex-1">
-                  <h2 className="evo-lift-name">
-                    <span className="tabular text-muted">{idx + 1}.</span> {sets[0].exerciseName}
-                  </h2>
-                  <p className="evo-lift-meta tabular">
-                    {item ? `${item.sets} × ${item.reps}` : `${sets.length} séries`}
-                    {restSec > 0 && !(slot && !slot.isLast) && (
-                      <>
-                        {" · "}
-                        <Timer size={12} aria-hidden className="inline" /> {mmss(restSec)}
-                      </>
-                    )}
-                    {hasOwnVideo(d, sets[0].exerciseId) && " · vídeo do personal"}
-                  </p>
-                  {slot && <p className="evo-superset-next">{nextName ? `Em seguida, sem descanso: ${nextName}` : "Último do conjugado: agora descanse"}</p>}
-                </div>
-                <button type="button" className="btn btn-ghost btn-icon btn-sm text-muted" onClick={() => setHowTo(sets[0].exerciseId)} aria-label={`Ver como fazer ${sets[0].exerciseName}`}>
-                  <PlayCircle size={20} aria-hidden />
-                </button>
-                <Link
-                  href={`/aluno/chat?sobre=${encodeURIComponent(commentAbout(session.workoutName, sets))}`}
-                  className="btn btn-ghost btn-icon btn-sm text-muted"
-                  aria-label={`Comentar ${sets[0].exerciseName} com o personal`}
-                >
-                  <MessageCircle size={20} aria-hidden />
-                </Link>
-              </div>
-              {item?.notes && <p className="evo-lift-note">{item.notes}</p>}
-
-              <div className="evo-sets" role="group" aria-label={`Séries de ${sets[0].exerciseName}`}>
-                <div className="evo-sets-row evo-sets-head" aria-hidden>
-                  <span>#</span>
-                  <span>Antes</span>
-                  <span>Kg</span>
-                  <span>Reps</span>
-                  <span className="sr-only">Feito</span>
-                  <Check size={14} strokeWidth={2} />
-                </div>
-                {sets.map((s) => {
-                  const p = prev[s.setIndex]
-                  const prevText = p ? `${p.load ?? "—"} × ${p.reps ?? "—"}` : "—"
-                  const cur = !s.done && sets.find((x) => !x.done)?.setIndex === s.setIndex
-                  const pr = s.done && p?.load != null && s.load != null && s.load > p.load
-                  return (
-                    <div key={s.setIndex} className={cx("evo-sets-row", s.done && "is-done", pr && "is-pr", cur && "is-cur")}>
-                      <span className="evo-sets-n tabular">{s.setIndex + 1}</span>
-                      {p ? (
-                        <button
-                          type="button"
-                          className="evo-sets-prev tabular"
-                          title="Usar o que você fez da última vez"
-                          aria-label={`Anterior: ${prevText}. Usar nesta série`}
-                          onClick={() => update((x) => updateSet(x, session.id, itemId, s.setIndex, { load: p.load, reps: p.reps }))}
-                        >
-                          {prevText}
-                        </button>
-                      ) : (
-                        <span className="evo-sets-prev is-empty">—</span>
+              {!isOpen ? (
+                <div className="evo-ex-row">
+                  <button type="button" className="evo-ex-main" onClick={() => setOpen(itemId)} aria-expanded={false} aria-controls={panel}>
+                    <span className="evo-ex-thumb">
+                      {thumb}
+                      {exDone && (
+                        <span className="evo-ex-ok">
+                          <Check size={11} strokeWidth={2.5} aria-label="concluído" />
+                        </span>
                       )}
-                      <label className="sr-only" htmlFor={`l-${itemId}-${s.setIndex}`}>
-                        Carga em kg da série {s.setIndex + 1} de {s.exerciseName}
-                      </label>
-                      <input
-                        id={`l-${itemId}-${s.setIndex}`}
-                        className="evo-sets-input tabular"
-                        type="number"
-                        inputMode="decimal"
-                        step="0.5"
-                        min={0}
-                        value={s.load ?? ""}
-                        placeholder="—"
-                        onChange={(e) => update((x) => updateSet(x, session.id, itemId, s.setIndex, { load: e.target.value === "" ? null : Math.max(0, parseFloat(e.target.value) || 0) }))}
-                      />
-                      <label className="sr-only" htmlFor={`r-${itemId}-${s.setIndex}`}>
-                        Repetições da série {s.setIndex + 1} de {s.exerciseName}
-                      </label>
-                      <input
-                        id={`r-${itemId}-${s.setIndex}`}
-                        className="evo-sets-input tabular"
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
-                        value={s.reps ?? ""}
-                        placeholder="—"
-                        onChange={(e) => update((x) => updateSet(x, session.id, itemId, s.setIndex, { reps: e.target.value === "" ? null : Math.max(0, parseInt(e.target.value, 10) || 0) }))}
-                      />
-                      <button
-                        type="button"
-                        aria-pressed={s.done}
-                        aria-label={`${s.done ? "Desmarcar" : "Marcar"} série ${s.setIndex + 1} de ${s.exerciseName}`}
-                        onClick={() => toggleSet(itemId, s.setIndex, !s.done, restSec)}
-                        className="evo-sets-check"
-                      >
-                        <Check key={String(s.done)} size={18} strokeWidth={2} aria-hidden className={s.done ? "pop" : undefined} />
-                      </button>
-                    </div>
-                  )
-                })}
-              </div>
+                    </span>
+                    <span className="evo-ex-name">
+                      <span className="sr-only">{idx + 1}. </span>
+                      {name}
+                    </span>
+                    <span className="evo-ex-count tabular">
+                      {done}/{sets.length}
+                      <span className="sr-only"> séries</span>
+                    </span>
+                  </button>
+                  {more}
+                  <button type="button" className="evo-ex-ic" onClick={() => setOpen(itemId)} aria-label={`Abrir ${name}`} aria-expanded={false} aria-controls={panel}>
+                    <ChevronRight size={20} aria-hidden />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="evo-ex-row">
+                    <button type="button" className="evo-ex-thumb is-btn" onClick={() => setHowTo(sets[0].exerciseId)} aria-label={`Como fazer: ${name}`}>
+                      {thumb}
+                    </button>
+                    <h2 className="evo-ex-name is-cur">
+                      <span className="sr-only">{idx + 1}. </span>
+                      {name}
+                    </h2>
+                    {more}
+                    <button type="button" className="evo-ex-ic" onClick={() => setOpen(null)} aria-label={`Recolher ${name}`} aria-expanded aria-controls={panel}>
+                      <ChevronDown size={20} aria-hidden />
+                    </button>
+                  </div>
+                  <div id={panel} className="evo-ex-panel">
+                    <p className="evo-ex-target tabular">
+                      {item ? `Faixa alvo ${item.reps.replace(/\s*-\s*/, "–")} reps` : `${sets.length} séries`}
+                      {slot && !slot.isLast ? " · sem descanso, siga para o próximo" : ""}
+                    </p>
+                    {item?.notes && <p className="evo-lift-note">{item.notes}</p>}
+                    <SetTable d={d} session={session} itemId={itemId} sets={sets} restSec={slot && !slot.isLast ? 0 : restSec} onToggle={toggleSet} />
+                    <button type="button" className="evo-ex-add" onClick={() => update((x) => addSet(x, session.id, itemId))}>
+                      <Plus size={18} aria-hidden /> Adicionar série
+                    </button>
+                  </div>
+                </>
+              )}
             </li>
           )
         })}
       </ol>
 
-      {/* Barra inferior: descanso ou concluir */}
-      <div className="glass pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line">
-        <div className="mx-auto max-w-xl px-4 py-3">
-          {restLeft !== null && restLeft > -5 ? (
-            <div className="evo-rest fade-in" role="timer" aria-live="off">
-              <Timer size={22} aria-hidden className="shrink-0" />
-              <div className="min-w-0 flex-1">
-                <p className="evo-rest-l">{restLeft > 0 ? "Descanso" : "Bora, próxima série!"}</p>
-                <p className="evo-rest-t tabular">{mmss(Math.max(0, restLeft))}</p>
-              </div>
-              <button type="button" className="evo-rest-b" onClick={() => setRestUntil((r) => (r ?? Date.now()) + 15_000)} aria-label="Adicionar 15 segundos">
+      <button type="button" className="evo-run-discard" onClick={() => setDiscarding(true)}>
+        Descartar treino
+      </button>
+
+      {/* Descanso: barra de vidro flutuante */}
+      {resting && (
+        <div className="evo-rest-dock pb-safe">
+          <div className="evo-rest fade-in" role="timer" aria-live="off" aria-label="Descanso">
+            <button
+              type="button"
+              className="evo-rest-pp"
+              onClick={() => {
+                if (restPaused !== null) {
+                  setRestUntil(Date.now() + restPaused)
+                  setRestPaused(null)
+                } else if (restUntil) setRestPaused(Math.max(0, restUntil - Date.now()))
+              }}
+              aria-label={restPaused !== null ? "Retomar descanso" : "Pausar descanso"}
+              disabled={restLeft <= 0}
+            >
+              {restPaused !== null ? <Play size={18} filled aria-hidden /> : <Pause size={18} aria-hidden />}
+            </button>
+            <p className="evo-rest-t tabular">
+              {restLeft > 0 ? mmss(restLeft) : "Bora!"}
+              <span className="evo-rest-l">{restLeft > 0 ? (restPaused !== null ? "pausado" : "descanso") : "próxima série"}</span>
+            </p>
+            {restLeft > 0 && (
+              <button
+                type="button"
+                className="evo-rest-b"
+                onClick={() => (restPaused !== null ? setRestPaused((p) => (p ?? 0) + 15_000) : setRestUntil((r) => (r ?? Date.now()) + 15_000))}
+                aria-label="Adicionar 15 segundos"
+              >
                 +15s
               </button>
-              <button type="button" className="evo-rest-b on" onClick={() => setRestUntil(null)}>
-                {restLeft > 0 ? "Pular" : "Ok"}
-              </button>
-              <i className="evo-rest-bar" style={{ transform: `scaleX(${restTotal ? Math.max(0, restLeft) / restTotal : 0})` }} aria-hidden />
-            </div>
-          ) : (
-            <button type="button" className={cx("btn btn-primary btn-lg w-full", progress.done === progress.total && "shine glow")} onClick={() => setFinishing(true)}>
-              <Flag size={20} aria-hidden /> Concluir treino
+            )}
+            <button type="button" className="evo-rest-b on" onClick={stopRest}>
+              {restLeft > 0 ? "Parar" : "Ok"}
             </button>
-          )}
+            <i className="evo-rest-bar" style={{ transform: `scaleX(${restTotal ? Math.max(0, restLeft) / restTotal : 0})` }} aria-hidden />
+          </div>
         </div>
-      </div>
+      )}
+
+      <Modal
+        open={!!menu}
+        onClose={() => setMenu(null)}
+        title={menuSets[0]?.exerciseName ?? ""}
+        description={menuItem ? `${menuItem.sets} × ${menuItem.reps}${menuItem.restSec ? ` · descanso ${mmss(menuItem.restSec)}` : ""}` : undefined}
+        compact
+      >
+        {menu && menuSets[0] && (
+          <div className="evo-ex-menu">
+            <p className="text-sm text-muted tabular">
+              {menuPrev.length ? `Última vez: ${menuPrev.map((p) => `${p?.load ?? "—"} × ${p?.reps ?? "—"}`).join(" · ")}` : "Primeira vez neste exercício."}
+            </p>
+            {menuPrev.length > 0 && (
+              <button
+                type="button"
+                className="evo-ex-menu-it"
+                onClick={() => {
+                  const id = menu
+                  update((x) => menuSets.filter((s) => !s.done && menuPrev[s.setIndex]).reduce((acc, s) => updateSet(acc, session.id, id, s.setIndex, { load: menuPrev[s.setIndex]?.load ?? null, reps: menuPrev[s.setIndex]?.reps ?? null }), x))
+                  setMenu(null)
+                  toast("Cargas da última vez aplicadas.", "info")
+                }}
+              >
+                <History size={20} aria-hidden /> Usar cargas da última vez
+              </button>
+            )}
+            <button
+              type="button"
+              className="evo-ex-menu-it"
+              onClick={() => {
+                const id = menuSets[0].exerciseId
+                setMenu(null)
+                setHowTo(id)
+              }}
+            >
+              <PlayCircle size={20} aria-hidden /> Como fazer{hasOwnVideo(d, menuSets[0].exerciseId) ? " · vídeo do personal" : ""}
+            </button>
+            <Link href={`/aluno/chat?sobre=${encodeURIComponent(commentAbout(session.workoutName, menuSets))}`} className="evo-ex-menu-it">
+              <MessageCircle size={20} aria-hidden /> Comentar com o personal
+            </Link>
+          </div>
+        )}
+      </Modal>
 
       <Modal
         open={finishing}
@@ -428,7 +487,7 @@ function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Wo
         }
       >
         {progress.done === 0 ? (
-          <p className="text-muted">Marque pelo menos uma série como feita para registrar o treino, ou use “Sair” para descartar.</p>
+          <p className="text-muted">Marque pelo menos uma série como feita para registrar o treino, ou use “Descartar treino” no fim da lista.</p>
         ) : (
           <>
             <p className="text-muted">
@@ -448,8 +507,8 @@ function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Wo
       <ConfirmDialog
         open={discarding}
         onClose={() => setDiscarding(false)}
-        title="Sair e descartar o treino?"
-        message="As séries marcadas nesta sessão serão perdidas. Para salvar o progresso, use “Concluir treino”."
+        title="Descartar o treino?"
+        message="As séries marcadas nesta sessão serão perdidas. Para salvar o progresso, use “Finalizar”."
         confirmLabel="Descartar treino"
         danger
         onConfirm={() => {
@@ -458,6 +517,75 @@ function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Wo
           router.push("/aluno")
         }}
       />
+    </div>
+  )
+}
+
+/** Tabela de séries: check redondo, Peso, Reps e Descanso em pílulas. */
+function SetTable({ d, session, itemId, sets, restSec, onToggle }: { d: DemoData; session: Session; itemId: string; sets: Session["sets"]; restSec: number; onToggle: (itemId: string, setIndex: number, done: boolean, restSec: number) => void }) {
+  const prev = previousSets(d, session.studentId, sets[0].exerciseId, session.startedAt)
+  const curIdx = sets.find((x) => !x.done)?.setIndex
+  return (
+    <div className="evo-sets" role="group" aria-label={`Séries de ${sets[0].exerciseName}`}>
+      <div className="evo-sets-row evo-sets-head" aria-hidden>
+        <span />
+        <span>Peso</span>
+        <span>Reps</span>
+        <span>Descanso</span>
+      </div>
+      {sets.map((s) => {
+        const p = prev[s.setIndex]
+        const pr = s.done && p?.load != null && s.load != null && s.load > p.load
+        const n = s.setIndex + 1
+        return (
+          <div key={s.setIndex} className={cx("evo-sets-row", s.done && "is-done", pr && "is-pr", !s.done && s.setIndex === curIdx && "is-cur")}>
+            <button type="button" aria-pressed={s.done} aria-label={`${s.done ? "Desmarcar" : "Concluir"} série ${n} de ${s.exerciseName}`} onClick={() => onToggle(itemId, s.setIndex, !s.done, restSec)} className="evo-sets-check">
+              <span className="evo-sets-dot">{s.done && <Check size={15} strokeWidth={2.5} aria-hidden className="pop" />}</span>
+            </button>
+            <label className="evo-sets-pill">
+              <span className="sr-only">
+                Carga em kg da série {n}
+                {p?.load != null ? `, última vez ${p.load} kg` : ""}
+              </span>
+              <input
+                className="evo-sets-input tabular"
+                type="number"
+                inputMode="decimal"
+                step="0.5"
+                min={0}
+                value={s.load ?? ""}
+                placeholder={p?.load != null ? String(p.load) : "—"}
+                onChange={(e) => update((x) => updateSet(x, session.id, itemId, s.setIndex, { load: e.target.value === "" ? null : Math.max(0, parseFloat(e.target.value) || 0) }))}
+              />
+              <span className="evo-sets-u" aria-hidden>
+                kg
+              </span>
+            </label>
+            <label className="evo-sets-pill">
+              <span className="sr-only">Repetições da série {n}</span>
+              <input
+                className="evo-sets-input tabular"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                value={s.reps ?? ""}
+                placeholder={p?.reps != null ? String(p.reps) : "—"}
+                onChange={(e) => update((x) => updateSet(x, session.id, itemId, s.setIndex, { reps: e.target.value === "" ? null : Math.max(0, parseInt(e.target.value, 10) || 0) }))}
+              />
+            </label>
+            <span className={cx("evo-sets-pill is-ro tabular", !(s.done && restSec > 0) && "is-empty")}>
+              {s.done && restSec > 0 ? (
+                <>
+                  {restSec}
+                  <span className="evo-sets-u">s</span>
+                </>
+              ) : (
+                <span className="sr-only">{restSec > 0 ? `descanso de ${restSec} segundos depois` : "sem descanso"}</span>
+              )}
+            </span>
+          </div>
+        )
+      })}
     </div>
   )
 }
