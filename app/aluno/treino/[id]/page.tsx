@@ -3,7 +3,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSPr
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { ArrowLeft, Check, ChevronDown, ChevronRight, Flag, History, Link2, Medal, MoreVertical, Pause, Play, PlayCircle, Plus, Share2, MessageCircle, Trophy } from "@/components/icons"
-import { update } from "@/lib/store"
+import { update, useDemoState } from "@/lib/store"
 import { useActiveStudent } from "@/lib/use-student"
 import type { Checkin, DemoData, Pain, Session, Sleep, Workout } from "@/lib/types"
 import { muscleVolume, volumeLevels } from "@/lib/volume"
@@ -162,6 +162,9 @@ function useNow(active: boolean) {
 const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec) % 60).padStart(2, "0")}`
 
 function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Workout; session: Session; onFinished: (id: string) => void }) {
+  const { mode, account } = useDemoState()
+  // Aluno com personal segue a prescrição; conta própria (ou demo) pode adicionar séries.
+  const canAddSets = mode !== "account" || !!account?.solo
   const router = useRouter()
   const toast = useToast()
   const [restUntil, setRestUntil] = useState<number | null>(null)
@@ -362,9 +365,12 @@ function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Wo
                     </p>
                     {item?.notes && <p className="evo-lift-note">{item.notes}</p>}
                     <SetTable d={d} session={session} itemId={itemId} sets={sets} restSec={slot && !slot.isLast ? 0 : restSec} onToggle={toggleSet} />
-                    <button type="button" className="evo-ex-add" onClick={() => update((x) => addSet(x, session.id, itemId))}>
-                      <Plus size={18} aria-hidden /> Adicionar série
-                    </button>
+                    {/* Só quem treina sem personal ajusta a quantidade de séries; com personal, vale a prescrição. */}
+                    {canAddSets && (
+                      <button type="button" className="evo-ex-add" onClick={() => update((x) => addSet(x, session.id, itemId))}>
+                        <Plus size={18} aria-hidden /> Adicionar série
+                      </button>
+                    )}
                   </div>
                 </>
               )}
