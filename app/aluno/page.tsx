@@ -1,8 +1,9 @@
 "use client"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ChevronRight, Clock, Dumbbell, Play } from "@/components/icons"
-import { update } from "@/lib/store"
+import { ChevronRight, Clock, Dumbbell, Pencil, Play, Plus } from "@/components/icons"
+import { update, useDemoState } from "@/lib/store"
+import { LinkRequests } from "@/components/link-ui"
 import { startSession, uid } from "@/lib/actions"
 import { useActiveStudent } from "@/lib/use-student"
 import { inProgressSession, sessionProgress, sessionsOf, weekCount, weeklySeries } from "@/lib/metrics"
@@ -23,6 +24,7 @@ export default function AlunoHome() {
   const { d, student } = useActiveStudent()
   const toast = useToast()
   const router = useRouter()
+  const solo = useDemoState().account?.solo === true
   const health = useHealth(student?.id ?? null)
   // Lido só no navegador para não divergir da renderização no servidor.
   const seen = useSyncExternalStore(
@@ -94,6 +96,7 @@ export default function AlunoHome() {
 
   return (
     <div className="fade-in">
+      <LinkRequests />
       <h1 className="t-h1">Bora treinar, {student.name.split(" ")[0]}</h1>
 
       <section className="evo-week mt-4" aria-label={`Meta da semana: ${wk} de ${student.weeklyTarget} treinos`}>
@@ -158,9 +161,15 @@ export default function AlunoHome() {
 
       {workouts.length === 0 ? (
         <div className="mt-6">
-          <EmptyState icon={Dumbbell} title="Nenhum treino liberado">
-            Seu personal ainda não liberou uma ficha para você. Assim que ele liberar, ela aparece aqui.
-          </EmptyState>
+          {solo ? (
+            <EmptyState icon={Dumbbell} title="Monte sua primeira ficha" action={<Link href="/aluno/fichas/nova" className="btn btn-primary btn-sm"><Plus size={18} aria-hidden /> Nova ficha</Link>}>
+              Escolha os exercícios na biblioteca, com demonstração de cada um.
+            </EmptyState>
+          ) : (
+            <EmptyState icon={Dumbbell} title="Nenhum treino liberado">
+              Seu personal ainda não liberou uma ficha para você. Assim que ele liberar, ela aparece aqui.
+            </EmptyState>
+          )}
         </div>
       ) : (
         others.length > 0 && (
@@ -188,6 +197,25 @@ export default function AlunoHome() {
             </ul>
           </>
         )
+      )}
+      {solo && workouts.length > 0 && (
+        <section aria-labelledby="minhas-fichas" className="mt-7">
+          <h2 id="minhas-fichas" className="t-eyebrow mb-2">Minhas fichas</h2>
+          <ul className="divide-y divide-line">
+            {workouts.map((w) => (
+              <li key={w.id}>
+                <Link href={`/aluno/fichas/${w.id}`} className="flex min-h-12 items-center gap-3 py-2">
+                  <span className="min-w-0 flex-1 truncate font-semibold">{w.name}</span>
+                  <Pencil size={18} aria-hidden className="text-muted" />
+                  <span className="sr-only">Editar</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href="/aluno/fichas/nova" className="btn btn-outline mt-3 w-full">
+            <Plus size={18} aria-hidden /> Nova ficha
+          </Link>
+        </section>
       )}
     </div>
   )

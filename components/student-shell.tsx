@@ -60,7 +60,7 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
                 <span className="max-w-[7rem] truncate text-sm font-semibold">{student.name.split(" ")[0]}</span>
               </button>
             )}
-            {student && (
+            {student && !account?.solo && (
               <Link href="/aluno/chat" className="btn btn-ghost btn-icon btn-sm relative" aria-label={unread > 0 ? `Conversa com o personal, ${unread} não lida${unread > 1 ? "s" : ""}` : "Conversa com o personal"}>
                 <MessageCircle size={20} aria-hidden />
                 {unread > 0 && <span className="chat-dot" aria-hidden />}
