@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Splash } from "@/components/splash"
 import Link from "next/link"
 import { Activity, AlertTriangle, ArrowLeft, BadgeCheck, BarChart, Database, Lightbulb, MessageCircle, Users, Wallet } from "@/components/icons"
 import { Brand, DemoBanner, ThemeToggle } from "@/components/chrome"
@@ -24,6 +25,7 @@ const SECTIONS = [
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh">
+      <Splash />
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-inverse focus:px-4 focus:py-2 focus:text-on-inverse">
         Pular para o conteúdo
       </a>

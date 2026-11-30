@@ -1,54 +1,12 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
-import { Plus } from "@/components/icons"
-import { usePush } from "@/lib/chat-client"
 import { useHealth } from "@/lib/health-client"
-import { CUP_ML, DEFAULT_WATER, fmtMin, fmtNum, reminderSentence, validKg, weightProgress, weightSeries, type WaterSettings } from "@/lib/health"
+import { fmtNum, validKg, weightProgress, weightSeries } from "@/lib/health"
 import type { Assessment } from "@/lib/types"
 import { Field, Modal, cx } from "./ui"
 import { useToast } from "./providers"
 
 type Health = ReturnType<typeof useHealth>
-
-const R = 27
-const C = 2 * Math.PI * R
-
-/** Cartão de Água: anel de progresso, + um copo e desfazer. Dourado ao bater a meta. */
-export function WaterCard({ h }: { h: Health }) {
-  const goal = (h.settings ?? DEFAULT_WATER).goalMl
-  const p = Math.min(h.drank / goal, 1)
-  const done = h.drank >= goal
-  const cups = h.logs.length
-  return (
-    <article className="card evo-hc" aria-labelledby="hc-agua">
-      <div className="evo-hc-head">
-        <h3 id="hc-agua">Água</h3>
-        <button type="button" className="evo-hc-plus" onClick={() => void h.run({ action: "cup" })} aria-label={`Registrar 1 copo de ${CUP_ML} ml`}>
-          <Plus size={20} strokeWidth={2.25} aria-hidden />
-        </button>
-      </div>
-      <div className="evo-water">
-        <div className="min-w-0">
-          <p className="evo-hc-big tabular">
-            {fmtNum(h.drank / 1000, 2)}
-            <small> L</small>
-          </p>
-          <p className="evo-hc-sub">{done ? "Meta batida" : `de ${fmtNum(goal / 1000)} L · ${cups} ${cups === 1 ? "copo" : "copos"}`}</p>
-        </div>
-        <svg className={cx("evo-ring", done && "is-done")} viewBox="0 0 64 64" role="img" aria-label={`${Math.round(p * 100)}% da meta de água`}>
-          <circle className="bg" cx="32" cy="32" r={R} fill="none" strokeWidth="6" />
-          <circle className="fg" cx="32" cy="32" r={R} fill="none" strokeWidth="6" strokeLinecap="round" transform="rotate(-90 32 32)" strokeDasharray={C} strokeDashoffset={C * (1 - p)} />
-          <text x="32" y="37" textAnchor="middle">
-            {Math.round(p * 100)}%
-          </text>
-        </svg>
-      </div>
-      <button type="button" className="evo-hc-link" style={{ visibility: cups ? "visible" : "hidden" }} onClick={() => void h.run({ action: "undo" })}>
-        Desfazer
-      </button>
-    </article>
-  )
-}
 
 const STEP = 0.5
 const PX = 10
@@ -96,7 +54,7 @@ export function WeightCard({ h, assessments }: { h: Health; assessments: Assessm
   )
 
   return (
-    <article className="card evo-hc mt-3" aria-labelledby="hc-peso">
+    <article className="card evo-hc" aria-labelledby="hc-peso">
       <div className="evo-hc-head">
         <h3 id="hc-peso">Peso</h3>
         {regBtn}
@@ -184,140 +142,6 @@ export function WeightCard({ h, assessments }: { h: Health; assessments: Assessm
         </Field>
       </Modal>
     </article>
-  )
-}
-
-const HOURS = Array.from({ length: 24 }, (_, i) => i * 60)
-
-/** Formulário do lembrete de água (onboarding e Perfil). */
-export function WaterForm({ value, onChange }: { value: WaterSettings; onChange: (s: WaterSettings) => void }) {
-  const s = value
-  const set = (p: Partial<WaterSettings>) => onChange({ ...s, ...p })
-  return (
-    <>
-      <div className="card evo-wf">
-        <div className="evo-wf-row">
-          <span>Meta diária</span>
-          <Stepper label="meta" value={`${fmtNum(s.goalMl / 1000)} L`} dec={() => set({ goalMl: Math.max(1000, s.goalMl - 500) })} inc={() => set({ goalMl: Math.min(5000, s.goalMl + 500) })} />
-        </div>
-        <div className="evo-wf-row">
-          <span id="wf-rem">Lembrar</span>
-          <button type="button" role="switch" aria-checked={s.remind} aria-labelledby="wf-rem" className="evo-switch" onClick={() => set({ remind: !s.remind })} />
-        </div>
-        <div className={cx(!s.remind && "evo-wf-off")} aria-disabled={!s.remind}>
-          <label className="evo-wf-row">
-            <span>Das</span>
-            <select className="input evo-wf-select" disabled={!s.remind} value={s.fromMin} onChange={(e) => set({ fromMin: Number(e.target.value), toMin: Math.max(s.toMin, Number(e.target.value) + 60) })}>
-              {HOURS.filter((m) => m <= 22 * 60).map((m) => (
-                <option key={m} value={m}>
-                  {fmtMin(m)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="evo-wf-row">
-            <span>Até</span>
-            <select className="input evo-wf-select" disabled={!s.remind} value={s.toMin} onChange={(e) => set({ toMin: Number(e.target.value) })}>
-              {HOURS.filter((m) => m > s.fromMin).map((m) => (
-                <option key={m} value={m}>
-                  {fmtMin(m)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="evo-wf-row">
-            <span>A cada</span>
-            <Stepper label="intervalo" disabled={!s.remind} value={`${s.everyH} h`} dec={() => set({ everyH: Math.max(1, s.everyH - 1) })} inc={() => set({ everyH: Math.min(4, s.everyH + 1) })} />
-          </div>
-        </div>
-      </div>
-      <p className="mt-3 text-sm text-muted" aria-live="polite">
-        {reminderSentence(s)}
-      </p>
-    </>
-  )
-}
-
-function Stepper({ label, value, dec, inc, disabled }: { label: string; value: string; dec: () => void; inc: () => void; disabled?: boolean }) {
-  return (
-    <span className="evo-stepper">
-      <button type="button" onClick={dec} disabled={disabled} aria-label={`Diminuir ${label}`}>
-        −
-      </button>
-      <output className="tabular">{value}</output>
-      <button type="button" onClick={inc} disabled={disabled} aria-label={`Aumentar ${label}`}>
-        +
-      </button>
-    </span>
-  )
-}
-
-/** Passo de onboarding do aluno: aparece uma vez, até ele ativar ou pular. */
-export function WaterOnboarding({ h }: { h: Health }) {
-  const [s, setS] = useState<WaterSettings>(DEFAULT_WATER)
-  const [busy, setBusy] = useState(false)
-  const push = usePush()
-  const toast = useToast()
-  const go = async (activate: boolean) => {
-    setBusy(true)
-    const next = activate ? s : { ...s, remind: false }
-    if (activate && next.remind && push.available && !push.on) {
-      const ok = await push.enable()
-      if (!ok) toast("Lembretes salvos, mas o celular não liberou as notificações. Dá para ligar no Perfil.", "info")
-    }
-    await h.run({ action: "settings", settings: next })
-    if (!activate) toast("Tudo bem. Dá para ativar no Perfil.", "info")
-    setBusy(false)
-  }
-  return (
-    <section className="fade-in" aria-labelledby="wob">
-      <p className="text-xs font-semibold text-muted">Antes de começar</p>
-      <h1 id="wob" className="t-h1 mt-2">
-        Quer um lembrete para beber água?
-      </h1>
-      <p className="mt-1 text-muted">A gente avisa no celular. Dá para mudar depois no Perfil.</p>
-      <div className="mt-4">
-        <WaterForm value={s} onChange={setS} />
-      </div>
-      <button type="button" className="btn btn-primary btn-lg mt-5 w-full" disabled={busy} onClick={() => void go(true)}>
-        {s.remind ? "Ativar lembretes" : "Continuar"}
-      </button>
-      <button type="button" className="btn btn-ghost mt-2 w-full" disabled={busy} onClick={() => void go(false)}>
-        Agora não
-      </button>
-    </section>
-  )
-}
-
-/** Perfil do aluno: muda meta e lembrete depois. */
-export function WaterSettingsPanel({ studentId }: { studentId: string }) {
-  const h = useHealth(studentId)
-  const push = usePush()
-  const toast = useToast()
-  const [draft, setDraft] = useState<WaterSettings | null>(null)
-  const s = draft ?? h.settings ?? DEFAULT_WATER
-  return (
-    <section className="mt-8" aria-labelledby="pf-agua">
-      <h2 id="pf-agua" className="t-eyebrow">
-        Água
-      </h2>
-      <div className="mt-3">
-        <WaterForm value={s} onChange={setDraft} />
-      </div>
-      <button
-        type="button"
-        className="btn btn-primary mt-4"
-        disabled={!draft}
-        onClick={async () => {
-          if (s.remind && push.available && !push.on) await push.enable()
-          const ok = await h.run({ action: "settings", settings: s })
-          toast(ok ? "Ajustes de água salvos." : "Não deu para salvar.", ok ? "success" : "error")
-          if (ok) setDraft(null)
-        }}
-      >
-        Salvar
-      </button>
-    </section>
   )
 }
 

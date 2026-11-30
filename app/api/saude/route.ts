@@ -1,6 +1,6 @@
 import { withTenant } from "@/lib/server/db"
 import { assertSameOrigin, handle, json, readJson, requireAccount } from "@/lib/server/http"
-import { addCup, addWeight, loadHealth, saveWaterSettings, setTargetWeight, undoCup } from "@/lib/server/health"
+import { addWeight, loadHealth, setTargetWeight } from "@/lib/server/health"
 import { HttpError } from "@/lib/server/workspace"
 import type { Account } from "@/lib/server/auth"
 
@@ -12,21 +12,20 @@ function who(a: Account, studentId: unknown) {
   return { tenant: { role: "trainer" as const, trainerId: a.trainerId }, studentId }
 }
 
-/** Água do dia (?day=AAAA-MM-DD), ajustes, pesagens e peso alvo. O personal passa ?studentId=. */
+/** Pesagens e peso alvo. O personal passa ?studentId=. */
 export const GET = handle(async (req) => {
   const a = await requireAccount()
   const url = new URL(req.url)
   const w = who(a, url.searchParams.get("studentId"))
-  return json(await withTenant(w.tenant, (q) => loadHealth(q, a.trainerId, w.studentId, url.searchParams.get("day") ?? "")))
+  return json(await withTenant(w.tenant, (q) => loadHealth(q, a.trainerId, w.studentId)))
 })
 
-/** Ações: cup, undo, settings, weight (aluno) e target (personal). Devolve o estado atualizado. */
+/** Ações: weight (aluno) e target (personal). Devolve o estado atualizado. */
 export const POST = handle(async (req) => {
   assertSameOrigin(req)
   const a = await requireAccount()
   const body = await readJson(req, 4096)
   const w = who(a, body.studentId)
-  const day = String(body.day ?? "")
   return json(
     await withTenant(w.tenant, async (q) => {
       const t = w.tenant
@@ -34,14 +33,11 @@ export const POST = handle(async (req) => {
         if (t.role !== "trainer") throw new HttpError(403, "Só o personal define o peso alvo.")
         await setTargetWeight(q, t.trainerId, w.studentId, body.kg ?? null)
       } else {
-        if (t.role !== "student") throw new HttpError(403, "Só o aluno registra água e peso.")
-        if (body.action === "cup") await addCup(q, t, day)
-        else if (body.action === "undo") await undoCup(q, t, day)
-        else if (body.action === "settings") await saveWaterSettings(q, t, body.settings, body.tz)
-        else if (body.action === "weight") await addWeight(q, t, body.kg)
+        if (t.role !== "student") throw new HttpError(403, "Só o aluno registra o peso.")
+        if (body.action === "weight") await addWeight(q, t, body.kg)
         else throw new HttpError(400, "Ação inválida.")
       }
-      return loadHealth(q, a.trainerId, w.studentId, day)
+      return loadHealth(q, a.trainerId, w.studentId)
     }),
   )
 })
