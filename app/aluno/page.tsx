@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ChevronRight, Clock, Dumbbell, Play } from "@/components/icons"
+import { Check, ChevronRight, Clock, Dumbbell, Play } from "@/components/icons"
 import { update } from "@/lib/store"
 import { startSession, uid } from "@/lib/actions"
 import { useActiveStudent } from "@/lib/use-student"
@@ -100,7 +100,18 @@ export default function AlunoHome() {
         <ol className="evo-week-days">
           {days.map(({ day, done, today }) => (
             <li key={day.toISOString()} className={cx(done && "is-done", today && "is-today")}>
-              <span className="evo-week-dot">{done ? <HexMedal level={medalLevel} size={30} /> : <span className="evo-week-hex" aria-hidden />}</span>
+              <span className="evo-week-dot">
+                {done ? (
+                  <>
+                    <HexMedal level={medalLevel} size={30} />
+                    <span className="evo-week-check" aria-hidden>
+                      <Check size={10} strokeWidth={3} />
+                    </span>
+                  </>
+                ) : (
+                  <span className="evo-week-hex" aria-hidden />
+                )}
+              </span>
               <span className="evo-week-label">{dayName(day.toISOString()).slice(0, 3)}</span>
               <span className="sr-only">{done ? "treinou" : "sem treino"}</span>
             </li>
@@ -165,7 +176,7 @@ export default function AlunoHome() {
       ) : (
         others.length > 0 && (
           <>
-            <h2 className="t-eyebrow mb-2 mt-7">Outros treinos</h2>
+            <h2 className="t-section mb-2 mt-6">Outros treinos</h2>
             <ul className="evo-plan">
               {others.map((w) => {
                 const last = [...history].reverse().find((s) => s.workoutId === w.id)

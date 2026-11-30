@@ -19,7 +19,7 @@ export function ChurnRadar({ d, now = new Date() }: { d: DemoData; now?: Date })
     <section className="evo-radar card" aria-labelledby="radar-title">
       <div className="evo-radar-head">
         <div>
-          <p className="t-eyebrow flex items-center gap-1.5">
+          <p className="t-section flex items-center gap-1.5">
             <Radar size={14} aria-hidden /> Radar de evasão
           </p>
           <h2 id="radar-title" className="evo-radar-money tabular">

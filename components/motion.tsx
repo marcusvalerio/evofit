@@ -89,11 +89,11 @@ const CONFETTI = Array.from({ length: 28 }, (_, i) => {
 })
 
 /** Explosão de confete decorativa (somente CSS, some sozinha). */
-export function Confetti() {
+export function Confetti({ delay = 0 }: { delay?: number } = {}) {
   return (
     <span className="confetti" aria-hidden>
       {CONFETTI.map((p, i) => (
-        <i key={i} style={{ "--x": `${p.x}px`, "--y": `${p.y}px`, "--r": `${p.r}deg`, background: p.c, animationDelay: `${p.d}ms` } as React.CSSProperties} />
+        <i key={i} style={{ "--x": `${p.x}px`, "--y": `${p.y}px`, "--r": `${p.r}deg`, background: p.c, animationDelay: `${p.d + delay}ms` } as React.CSSProperties} />
       ))}
     </span>
   )

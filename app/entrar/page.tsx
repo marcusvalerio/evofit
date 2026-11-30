@@ -63,8 +63,8 @@ export default function EntrarPage() {
         </Field>
         <PasswordField value={password} onChange={setPassword} autoComplete="current-password" />
         <FormError message={error} />
-        <button type="submit" className="btn btn-primary btn-lg w-full" disabled={busy}>
-          {busy ? <span className="spinner" aria-hidden /> : <LogIn size={18} aria-hidden />} Entrar
+        <button type="submit" className="btn btn-primary btn-lg w-full" disabled={busy} aria-busy={busy}>
+          {busy ? <span className="spinner" aria-hidden /> : <LogIn size={18} aria-hidden />} {busy ? "Entrando…" : "Entrar"}
         </button>
       </form>
       <ForgotPassword initial={email.includes("@") ? email : ""} />

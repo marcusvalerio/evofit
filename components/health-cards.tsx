@@ -324,7 +324,7 @@ export function WaterSettingsPanel({ studentId }: { studentId: string }) {
   const s = draft ?? h.settings ?? DEFAULT_WATER
   return (
     <section className="mt-8" aria-labelledby="pf-agua">
-      <h2 id="pf-agua" className="t-eyebrow">
+      <h2 id="pf-agua" className="t-section">
         Água
       </h2>
       <div className="mt-3">

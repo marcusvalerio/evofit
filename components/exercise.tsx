@@ -235,7 +235,7 @@ export function StepList({ ex }: { ex: ExerciseView }) {
   return (
     <section aria-labelledby={`passos-${ex.id}`}>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 id={`passos-${ex.id}`} className="t-eyebrow">
+        <h3 id={`passos-${ex.id}`} className="t-section">
           Passo a passo
         </h3>
         {steps.length > 0 && <SpeakButton text={`${ex.name}. ${steps.map((s, i) => `Passo ${i + 1}. ${s}`).join(" ")}`} />}
@@ -273,7 +273,7 @@ export function MuscleChips({ ex }: { ex: ExerciseView }) {
     <section className="evo-muscles" aria-label="Músculos trabalhados">
       <BodyMap levels={exerciseLevels(ex.primary, ex.secondary)} compact />
       <div className="min-w-0 space-y-2.5">
-        <p className="t-eyebrow">Músculos trabalhados</p>
+        <p className="t-section">Músculos trabalhados</p>
         <div>
           <p className="evo-muscles-key">
             <i data-level="4" aria-hidden /> Principal
@@ -320,7 +320,7 @@ export function ExerciseGuide({ d, id, showMeta = true }: { d: DemoData; id: str
         <GifActions ex={ex} compact />
         {media?.tip && (
           <div className="rounded-2xl border border-line bg-accent-soft p-4">
-            <p className="t-eyebrow !text-accent">Dica do seu personal</p>
+            <p className="t-section !text-accent">Dica do seu personal</p>
             <p className="mt-1 text-[0.9375rem] leading-relaxed">{media.tip}</p>
           </div>
         )}
