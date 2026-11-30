@@ -7,6 +7,7 @@ export { isPhotoOrEmpty }
 import { normalizeInstagram, normalizePhone, validateAssessment, validateMedia, validateProfile, validateStudent, validateWorkout } from "../actions"
 import { isCatalogId } from "../catalog"
 import type { Changes, MediaRow } from "../sync"
+import { isCompletionTransition, newAssignees } from "../push-notify"
 import { affected, type Queryable, type Tenant } from "./db"
 
 export class HttpError extends Error {
@@ -198,7 +199,16 @@ async function upsertSession(q: Queryable, ctx: Ctx, s: Session) {
 }
 
 /** Aplica as mudanças enviadas pelo app, revalidando formato, regras e permissões. RLS é a segunda barreira. */
-export async function applyChanges(q: Queryable, ctx: Ctx, c: Changes, opts: { paid?: boolean } = {}) {
+/** O que mudou de estado neste salvamento (para os avisos push, enviados depois do commit). */
+export interface ChangeEvents {
+  /** sessões que passaram a "concluida" agora */
+  completed: Session[]
+  /** alunos que receberam uma ficha agora */
+  assigned: { workoutId: string; workoutName: string; studentIds: string[] }[]
+}
+
+export async function applyChanges(q: Queryable, ctx: Ctx, c: Changes, opts: { paid?: boolean } = {}): Promise<ChangeEvents> {
+  const events: ChangeEvents = { completed: [], assigned: [] }
   checkSize(c.students?.upsert, LIMIT.students, "alunos")
   checkSize(c.exercises?.upsert, LIMIT.exercises, "exercícios")
   checkSize(c.workouts?.upsert, LIMIT.workouts, "fichas")
@@ -214,15 +224,17 @@ export async function applyChanges(q: Queryable, ctx: Ctx, c: Changes, opts: { p
       if (s.studentId !== ctx.studentId) throw forbid("sessão de outro aluno")
       const w = await q.query("select 1 from workouts where id = $1", [s.workoutId])
       if (!w.rows.length) throw forbid("ficha não liberada para você")
+      const prev = (await q.query<{ status: string }>("select status from sessions where id = $1", [s.id])).rows[0]?.status
       await upsertSession(q, ctx, s).catch((e) => {
         throw toHttp(e, "sessão já concluída não pode ser alterada")
       })
+      if (isCompletionTransition(prev, s)) events.completed.push(s)
     }
     for (const id of c.sessions?.delete ?? []) {
       const r = await q.query("delete from sessions where id = $1", [id])
       if (!affected(r)) throw forbid("só é possível descartar um treino em andamento")
     }
-    return
+    return events
   }
 
   // ----- personal -----
@@ -270,6 +282,9 @@ export async function applyChanges(q: Queryable, ctx: Ctx, c: Changes, opts: { p
          start_date = excluded.start_date, change_date = excluded.change_date`,
       [ctx.trainerId, w.id, w.name.trim(), w.description, JSON.stringify(w.items), w.createdAt, w.updatedAt, w.startDate ?? null, w.changeDate ?? null],
     )
+    const before = (await q.query<{ student_id: string }>("select student_id from workout_assignments where workout_id = $1", [w.id])).rows.map((x) => String(x.student_id))
+    const fresh = newAssignees(before, w.studentIds)
+    if (fresh.length) events.assigned.push({ workoutId: w.id, workoutName: w.name.trim(), studentIds: fresh })
     await q.query("delete from workout_assignments where workout_id = $1", [w.id])
     for (const sid of w.studentIds) {
       await q.query("insert into workout_assignments (trainer_id, workout_id, student_id) values ($1, $2, $3)", [ctx.trainerId, w.id, sid]).catch((e) => {
@@ -334,6 +349,7 @@ export async function applyChanges(q: Queryable, ctx: Ctx, c: Changes, opts: { p
     await q.query("delete from exercises where id = $1", [id])
   }
   for (const id of c.contactRequests?.delete ?? []) await q.query("delete from contact_requests where id = $1", [id])
+  return events
 }
 
 /** Converte erros do Postgres (RLS, restrições) em respostas compreensíveis. */
