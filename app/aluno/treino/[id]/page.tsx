@@ -1,5 +1,5 @@
 "use client"
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { ArrowLeft, Check, ChevronDown, ChevronRight, Flag, History, Link2, Medal, MoreVertical, Pause, Play, PlayCircle, Plus, Share2, MessageCircle, Trophy } from "@/components/icons"
@@ -537,8 +537,15 @@ function SetTable({ d, session, itemId, sets, restSec, onToggle }: { d: DemoData
         const p = prev[s.setIndex]
         const pr = s.done && p?.load != null && s.load != null && s.load > p.load
         const n = s.setIndex + 1
+        const cur = !s.done && s.setIndex === curIdx
         return (
-          <div key={s.setIndex} className={cx("evo-sets-row", s.done && "is-done", pr && "is-pr", !s.done && s.setIndex === curIdx && "is-cur")}>
+          <Fragment key={s.setIndex}>
+          {cur && sets.length > 1 && (
+            <p className="evo-sets-cur" aria-hidden>
+              Série atual · {n} de {sets.length}
+            </p>
+          )}
+          <div className={cx("evo-sets-row", s.done && "is-done", pr && "is-pr", cur && "is-cur")} aria-current={cur ? "step" : undefined}>
             <button type="button" aria-pressed={s.done} aria-label={`${s.done ? "Desmarcar" : "Concluir"} série ${n} de ${s.exerciseName}`} onClick={() => onToggle(itemId, s.setIndex, !s.done, restSec)} className="evo-sets-check">
               <span className="evo-sets-dot">{s.done && <Check size={15} strokeWidth={2.5} aria-hidden className="pop" />}</span>
             </button>
@@ -584,6 +591,7 @@ function SetTable({ d, session, itemId, sets, restSec, onToggle }: { d: DemoData
               )}
             </span>
           </div>
+          </Fragment>
         )
       })}
     </div>
@@ -609,14 +617,14 @@ function Summary({ d, session, records, medals }: { d: DemoData; session: Sessio
   const endWin = useCallback(() => setCelebrating(false), [])
   const owned = useMemo(() => medalsOf(d, session.studentId).filter((m) => m.earned).length, [d, session.studentId])
   return (
-    <div className="fade-in done-aura py-6 text-center">
+    <div className="fade-in done-aura text-center">
       {top && celebrating && <MedalWin medal={top} reason={medalReason(top, records)} owned={owned} onClose={endWin} />}
       <i className="c1" aria-hidden />
       <i className="c2" aria-hidden />
       <i className="c3" aria-hidden />
       <i className="c4" aria-hidden />
       <div className="relative mx-auto grid place-items-center">
-        {!celebrating && <Confetti />}
+        {!celebrating && <Confetti delay={top ? 0 : 360} />}
         {top ? (
           <HexMedal level={top.level} size={132} label={`Medalha ${top.title}`} />
         ) : (
@@ -627,25 +635,25 @@ function Summary({ d, session, records, medals }: { d: DemoData; session: Sessio
       </div>
       {top ? (
         <>
-          <span className="badge badge-accent mt-5">Medalha {top.title.toLowerCase()}</span>
+          <span className="badge badge-accent mt-4">Medalha {top.title.toLowerCase()}</span>
           <h1 className="t-display mt-2 text-[2.5rem]">{top.rule}.</h1>
           <p className="mt-1 text-muted">{session.workoutName} concluído.</p>
         </>
       ) : (
         <>
-          <p className="t-eyebrow mt-6">Treino concluído</p>
+          <p className="t-section mt-4">Treino concluído</p>
           <h1 className="t-h1 mt-1">{session.workoutName}</h1>
         </>
       )}
-      <dl className="stagger mx-auto mt-6 grid max-w-sm grid-cols-3 gap-2">
+      <dl className="stagger mx-auto mt-5 grid max-w-sm grid-cols-3 gap-3">
         {[
           { l: "Duração", v: `${durationMin(session.startedAt, session.finishedAt)} min` },
           { l: "Séries", v: `${p.done}/${p.total}` },
           { l: "Volume", v: vol ? `${Math.round(vol).toLocaleString("pt-BR")} kg` : "—" },
         ].map((x) => (
-          <div key={x.l} className="card px-2 py-3">
+          <div key={x.l} className="card px-2 py-3 !shadow-none">
             <dt className="text-xs text-muted">{x.l}</dt>
-            <dd className="mt-1 font-bold tabular">
+            <dd className="mt-1 font-[family-name:var(--font-num)] text-lg font-medium tracking-[-0.02em] tabular">
               <CountUp text={x.v} />
             </dd>
           </div>
@@ -668,7 +676,7 @@ function Summary({ d, session, records, medals }: { d: DemoData; session: Sessio
           </ul>
         </section>
       )}
-      <div className="mx-auto mt-8 flex max-w-sm flex-col gap-2">
+      <div className="mx-auto mt-6 flex max-w-sm flex-col gap-3">
         <button
           type="button"
           className="btn btn-outline btn-lg"

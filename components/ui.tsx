@@ -245,7 +245,7 @@ export function LoadingScreen({ label = "Carregando", action = true }: { label?:
 export function NotFoundState({ title, children, href, cta }: { title: string; children: React.ReactNode; href: string; cta: string }) {
   return (
     <div className="mx-auto max-w-md px-4 py-16 text-center">
-      <p className="t-eyebrow">Não encontrado</p>
+      <p className="t-section">Não encontrado</p>
       <h1 className="t-h1 mt-2">{title}</h1>
       <p className="mt-2 text-muted">{children}</p>
       <Link href={href} className="btn btn-primary mt-6">
@@ -261,7 +261,7 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
   return (
     <div className="fade-in mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow && <p className="t-eyebrow mb-1">{eyebrow}</p>}
+        {eyebrow && <p className="t-section mb-1">{eyebrow}</p>}
         <h1 className="t-h1">{title}</h1>
         {description && <p className="mt-1 text-[0.9375rem] text-muted">{description}</p>}
       </div>
@@ -273,7 +273,7 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
 export function Stat({ label, value, unit, hint, tone }: { label: string; value: string; unit?: string; hint?: React.ReactNode; tone?: "accent" | "warning" }) {
   return (
     <div className="card lift p-4">
-      <p className="t-eyebrow">{label}</p>
+      <p className="t-section">{label}</p>
       <p className={cx("t-metric mt-3", tone === "accent" && "text-accent", tone === "warning" && "text-warning")}>
         <CountUp text={value} />
         {unit && <span className="ml-1 text-base font-semibold tracking-normal text-muted">{unit}</span>}
@@ -287,7 +287,7 @@ export function Progress({ value, label }: { value: number; label: string }) {
   const v = Math.max(0, Math.min(100, value))
   return (
     <div className="progress" role="progressbar" aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
-      <span style={{ width: `${v}%` }} />
+      <span style={{ "--p": v / 100 } as React.CSSProperties} />
     </div>
   )
 }
