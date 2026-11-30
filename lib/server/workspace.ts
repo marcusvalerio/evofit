@@ -207,7 +207,7 @@ export interface ChangeEvents {
   assigned: { workoutId: string; workoutName: string; studentIds: string[] }[]
 }
 
-export async function applyChanges(q: Queryable, ctx: Ctx, c: Changes, opts: { paid?: boolean } = {}): Promise<ChangeEvents> {
+export async function applyChanges(q: Queryable, ctx: Ctx, c: Changes, opts: { paid?: boolean; strictSets?: boolean } = {}): Promise<ChangeEvents> {
   const events: ChangeEvents = { completed: [], assigned: [] }
   checkSize(c.students?.upsert, LIMIT.students, "alunos")
   checkSize(c.exercises?.upsert, LIMIT.exercises, "exercícios")
@@ -222,9 +222,21 @@ export async function applyChanges(q: Queryable, ctx: Ctx, c: Changes, opts: { p
     for (const s of c.sessions?.upsert ?? []) {
       checkSession(s)
       if (s.studentId !== ctx.studentId) throw forbid("sessão de outro aluno")
-      const w = await q.query("select 1 from workouts where id = $1", [s.workoutId])
+      const w = await q.query<{ items: { id: string; sets: number }[] }>("select items from workouts where id = $1", [s.workoutId])
       if (!w.rows.length) throw forbid("ficha não liberada para você")
-      const prev = (await q.query<{ status: string }>("select status from sessions where id = $1", [s.id])).rows[0]?.status
+      const prevRow = (await q.query<{ status: string; sets: { itemId: string; setIndex: number }[] }>("select status, sets from sessions where id = $1", [s.id])).rows[0]
+      const prev = prevRow?.status
+      // Aluno com personal segue a prescrição: só exercícios da ficha e no máximo as séries prescritas
+      // (séries já gravadas antes continuam válidas, caso o personal mude a ficha no meio do treino).
+      if (opts.strictSets) {
+        const prescribed = new Map((w.rows[0].items ?? []).map((i) => [i.id, i.sets]))
+        const had = new Set((prevRow?.sets ?? []).map((x) => `${x.itemId}:${x.setIndex}`))
+        for (const set of s.sets) {
+          const max = prescribed.get(set.itemId)
+          const known = had.has(`${set.itemId}:${set.setIndex}`)
+          if (!known && (max === undefined || set.setIndex >= max)) throw forbid("a ficha é definida pelo seu personal")
+        }
+      }
       await upsertSession(q, ctx, s).catch((e) => {
         throw toHttp(e, "sessão já concluída não pode ser alterada")
       })

@@ -38,7 +38,7 @@ export const PATCH = handle(async (req) => {
     delete changes.workouts
   }
   const paid = a.role === "trainer" && changes.students?.upsert.length ? await trainerIsPaid(a.trainerId as string) : undefined
-  const events = await withTenant(tenant(a), (q) => applyChanges(q, tenant(a), changes, { paid }))
+  const events = await withTenant(tenant(a), (q) => applyChanges(q, tenant(a), changes, { paid, strictSets: a.role === "student" && !a.solo }))
   await notify(a, events)
   return json({ ok: true })
 })
