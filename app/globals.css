@@ -2261,27 +2261,27 @@ button.evo-sets-prev:hover, button.evo-sets-prev:focus-visible { background: var
 .evo-hc-big small { font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--fg-muted); }
 .evo-hc-sub { margin-top: 4px; font-size: 0.8125rem; color: var(--fg-muted); }
 /* Cartão de Peso: faixa de barrinhas com marcador arrastável */
-.evo-wt-title { display: flex; align-items: center; gap: 10px; font-size: 1rem !important; font-weight: 500 !important; }
-.evo-wt-ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 1.5px solid var(--accent-text); color: var(--accent-text); }
-.evo-wt-btn { height: 34px; padding: 0 14px; border-radius: 999px; background: var(--surface-2, var(--bg)); color: var(--fg); font-size: 0.875rem; font-weight: 500; transition: background 0.15s; }
+.evo-wt-title { display: flex; align-items: center; gap: 10px; font-size: 1rem !important; font-weight: 400 !important; color: color-mix(in srgb, var(--fg) 85%, transparent); }
+.evo-wt-ico { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--accent-text); color: var(--accent-text); }
+.evo-wt-btn { height: 32px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--bg); color: color-mix(in srgb, var(--fg) 85%, transparent); font-size: 0.875rem; font-weight: 400; transition: background 0.15s; }
 .evo-wt-btn:hover { background: var(--line); }
 .evo-wt-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.evo-wt-big { margin-top: 10px; font-size: 2rem; font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
-.evo-wt-label { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 0.8125rem; line-height: 16px; color: var(--fg-muted); white-space: nowrap; }
-.evo-wt-info { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.75rem; color: var(--accent-text); font-weight: 500; opacity: 0; transition: opacity 0.15s; }
-.evo-wt-info.is-on { opacity: 1; }
-.evo-wt-strip { position: relative; height: 56px; margin-top: 2px; touch-action: none; cursor: grab; user-select: none; border-radius: 8px; }
+.evo-wt-big { margin-top: 6px; font-size: 2rem; font-weight: 400; line-height: 1; letter-spacing: -0.01em; color: color-mix(in srgb, var(--fg) 80%, transparent); }
+.evo-wt-label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 4px; font-size: 0.8125rem; line-height: 16px; color: color-mix(in srgb, var(--fg-muted) 80%, transparent); white-space: nowrap; }
+.evo-wt-info { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.75rem; color: var(--accent-text); font-weight: 500; visibility: hidden; opacity: 0; transition: opacity 0.15s, visibility 0.15s; }
+.evo-wt-info.is-on { visibility: visible; opacity: 1; }
+.evo-wt-strip { position: relative; height: 58px; margin-top: 4px; touch-action: none; cursor: grab; user-select: none; border-radius: 8px; }
 .evo-wt-strip.is-drag { cursor: grabbing; }
 .evo-wt-strip:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
-.evo-wt-bar { position: absolute; bottom: 6px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--verde-agua); opacity: 0.55; }
+.evo-wt-bar { position: absolute; bottom: 2px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--verde-agua); opacity: 0.45; }
 .evo-wt-bar.is-after { background: var(--line-strong); opacity: 1; }
 .evo-wt-bar.is-sel { opacity: 0; }
-.evo-wt-bar.is-goal { width: 2.5px; background: var(--fg); opacity: 1; }
-.evo-wt-dot { position: absolute; bottom: 6px; width: 2px; height: 2px; margin-left: -1px; border-radius: 1px; background: var(--line-strong); }
-.evo-wt-pin { position: absolute; bottom: 6px; width: 2px; height: 16px; margin-left: -1px; background: var(--accent-text); border-radius: 1px; transition: left 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.evo-wt-bar.is-goal { width: 2px; background: var(--fg); opacity: 0.9; }
+.evo-wt-dot { position: absolute; bottom: 2px; width: 2px; height: 2px; margin-left: -1px; border-radius: 1px; background: var(--line-strong); }
+.evo-wt-pin { position: absolute; bottom: 2px; width: 2px; height: 18px; margin-left: -1px; background: var(--accent-text); border-radius: 1px; transition: left 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .evo-wt-strip.is-drag .evo-wt-pin { transition-duration: 0.08s; }
-.evo-wt-pin::before { content: ""; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 999px; background: var(--surface); border: 2.5px solid var(--accent-text); box-sizing: border-box; }
-.evo-wt-bubble { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 4px 8px; border-radius: 6px; background: var(--inverse); color: var(--on-inverse); font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
+.evo-wt-pin::before { content: ""; position: absolute; top: -9px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 999px; background: var(--surface); border: 2px solid var(--accent-text); box-sizing: border-box; }
+.evo-wt-bubble { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); padding: 3px 7px; border-radius: 6px; background: var(--inverse); color: var(--on-inverse); font-size: 0.75rem; font-weight: 400; line-height: 16px; white-space: nowrap; }
 .evo-wt-bubble::after { content: ""; position: absolute; left: 50%; bottom: -4px; margin-left: -4px; border: 4px solid transparent; border-bottom: 0; border-top-color: var(--inverse); }
 @media (prefers-reduced-motion: reduce) { .evo-wt-pin { transition: none; } }
 .evo-hc-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.8125rem; color: var(--fg-muted); }

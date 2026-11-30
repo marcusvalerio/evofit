@@ -40,14 +40,14 @@ export function weightProgress(points: WeightPoint[], target: number | null) {
   return { first, last, change, left, reached: left !== null && left < 0.1, pct }
 }
 
-/** Altura (px) de cada barrinha da faixa, proporcional ao peso; o alvo entra na escala. */
-export function weightBarHeights(points: { kg: number }[], target: number | null, min = 8, max = 36) {
-  const all = [...points.map((p) => p.kg), ...(target === null ? [] : [target])]
-  if (!all.length) return { bars: [] as number[], goal: null as number | null }
-  const lo = Math.min(...all)
-  const span = Math.max(...all) - lo
-  const h = (kg: number) => Math.round(span === 0 ? (min + max) / 2 : min + ((kg - lo) / span) * (max - min))
-  return { bars: points.map((p) => h(p.kg)), goal: target === null ? null : max + 8 }
+/** Altura (px) de cada barrinha: normalizada entre o menor e o maior peso registrado (mín. 30% de max); o alvo é a barra mais alta. */
+export function weightBarHeights(points: { kg: number }[], max = 40, minRatio = 0.3) {
+  if (!points.length) return { bars: [] as number[], goal: max + 6 }
+  const kgs = points.map((p) => p.kg)
+  const lo = Math.min(...kgs)
+  const span = Math.max(...kgs) - lo
+  const min = max * minRatio
+  return { bars: kgs.map((k) => Math.round(span === 0 ? (min + max) / 2 : min + ((k - lo) / span) * (max - min))), goal: max + 6 }
 }
 
 /** Diferença em relação ao registro anterior (null no primeiro). */

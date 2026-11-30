@@ -35,13 +35,12 @@ describe("faixa de peso", () => {
     { kg: 81.2, at: "2026-02-10", mine: true },
     { kg: 80.4, at: "2026-03-10", mine: true },
   ]
-  it("alturas proporcionais com o alvo na escala", () => {
-    const r = weightBarHeights(pts, 90, 8, 36)
-    expect(r.bars[0]).toBe(8)
-    expect(r.bars[1]).toBeGreaterThan(r.bars[2])
-    expect(r.goal).toBe(44)
-    expect(weightBarHeights([{ kg: 70 }], null).bars).toEqual([22])
-    expect(weightBarHeights([], null).bars).toEqual([])
+  it("alturas normalizadas entre o menor e o maior peso", () => {
+    const r = weightBarHeights(pts, 40)
+    expect(r.bars).toEqual([12, 40, 21])
+    expect(r.goal).toBe(46)
+    expect(weightBarHeights([{ kg: 70 }]).bars).toEqual([26])
+    expect(weightBarHeights([]).bars).toEqual([])
   })
   it("diferença em relação ao anterior", () => {
     expect(weightDelta(pts, 0)).toBeNull()

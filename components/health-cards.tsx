@@ -27,7 +27,7 @@ export function WeightCard({ h, assessments }: { h: Health; assessments: Assessm
   const sel = pick === null || pick > last ? last : pick
   const cur = points[sel]
   const goal = h.target !== null
-  const { bars, goal: goalH } = weightBarHeights(points, h.target, 4, 22)
+  const { bars, goal: goalH } = weightBarHeights(points)
   const total = Math.max(n + (goal ? 1 : 0), SLOTS)
   const dots = total - n - (goal ? 1 : 0)
   const pos = (i: number) => `${((i + 0.5) / total) * 100}%`
@@ -95,7 +95,10 @@ export function WeightCard({ h, assessments }: { h: Health; assessments: Assessm
               fromX(e.clientX)
             }}
             onPointerMove={(e) => dragging && fromX(e.clientX)}
-            onPointerUp={end}
+            onPointerUp={(e) => {
+              if (dragging) fromX(e.clientX)
+              end()
+            }}
             onPointerCancel={end}
             onBlur={end}
             onKeyDown={(e) => {
