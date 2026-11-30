@@ -11,6 +11,7 @@ const fmtMedalDate = (iso: string) => medalDateFmt.format(new Date(iso)).replace
 import { Avatar, EmptyState } from "@/components/ui"
 import { WaterSettingsPanel } from "@/components/health-cards"
 import { PushToggle } from "@/components/push-toggle"
+import { LinkPanel } from "@/components/link-ui"
 import { MonthList } from "@/components/month-recap"
 import { monthsWithWorkouts } from "@/lib/month-recap"
 
@@ -91,6 +92,8 @@ export default function PerfilAlunoPage() {
       <div className="mt-4">
         <PushToggle />
       </div>
+
+      <LinkPanel />
     </div>
   )
 }

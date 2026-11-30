@@ -51,6 +51,8 @@ export interface Overview {
   /** Personais com ao menos um aluno e uma ficha: já usam o produto de verdade. */
   activated: number
   listed: number
+  /** Contas próprias (quem treina sem personal). */
+  soloAccounts: number
   suspended: number
   students: number
   studentLogins: number
@@ -69,13 +71,14 @@ export async function overview(db: Db = getDb()): Promise<Overview> {
     async (q) => {
       const r = (
         await q.query(`select
-          (select count(*)::int from trainers) as trainers,
-          (select count(*)::int from trainers where created_at > now() - interval '7 days') as new7,
-          (select count(*)::int from trainers where created_at > now() - interval '30 days') as new30,
-          (select count(*)::int from trainers t where exists (select 1 from students s where s.trainer_id = t.id)
+          (select count(*)::int from trainers where kind = 'personal') as trainers,
+          (select count(*)::int from trainers where kind = 'solo') as solo,
+          (select count(*)::int from trainers where kind = 'personal' and created_at > now() - interval '7 days') as new7,
+          (select count(*)::int from trainers where kind = 'personal' and created_at > now() - interval '30 days') as new30,
+          (select count(*)::int from trainers t where t.kind = 'personal' and exists (select 1 from students s where s.trainer_id = t.id)
              and exists (select 1 from workouts w where w.trainer_id = t.id)) as activated,
           (select count(*)::int from trainers where directory_visible) as listed,
-          (select count(*)::int from students where status = 'ativo') as students,
+          (select count(*)::int from students s where s.status = 'ativo' and exists (select 1 from trainers t where t.id = s.trainer_id and t.kind = 'personal')) as students,
           (select count(*)::int from workouts) as workouts,
           (select count(*)::int from sessions where status = 'concluida' and finished_at > now() - interval '7 days') as s7,
           (select count(*)::int from sessions where status = 'concluida' and finished_at > now() - interval '30 days') as s30`)
@@ -83,7 +86,7 @@ export async function overview(db: Db = getDb()): Promise<Overview> {
       const weeks = (
         await q.query<{ week: Date | string; count: number }>(
           `select date_trunc('week', created_at) as week, count(*)::int as count from trainers
-           where created_at >= date_trunc('week', now()) - interval '7 weeks' group by 1`,
+           where kind = 'personal' and created_at >= date_trunc('week', now()) - interval '7 weeks' group by 1`,
         )
       ).rows
       return { r, weeks }
@@ -93,8 +96,8 @@ export async function overview(db: Db = getDb()): Promise<Overview> {
   const u = (
     await db.tx((q) =>
       q.query(`select
-        count(*) filter (where role = 'student')::int as student_logins,
-        count(*) filter (where role = 'student' and last_login_at > now() - interval '7 days')::int as students7,
+        count(*) filter (where role = 'student' and not solo)::int as student_logins,
+        count(*) filter (where role = 'student' and not solo and last_login_at > now() - interval '7 days')::int as students7,
         count(*) filter (where role = 'trainer' and last_login_at > now() - interval '7 days')::int as trainers7,
         count(*) filter (where role = 'trainer' and disabled_at is not null)::int as suspended
         from users`),
@@ -118,6 +121,7 @@ export async function overview(db: Db = getDb()): Promise<Overview> {
     trainersNew30: num(data.r.new30),
     activated: num(data.r.activated),
     listed: num(data.r.listed),
+    soloAccounts: num(data.r.solo),
     suspended: num(u.suspended),
     students: num(data.r.students),
     studentLogins: num(u.student_logins),
@@ -158,7 +162,7 @@ export async function listTrainers(db: Db = getDb()): Promise<TrainerRow[]> {
         (select count(*)::int from workouts w where w.trainer_id = t.id) as workouts,
         (select count(*)::int from sessions x where x.trainer_id = t.id and x.status = 'concluida' and x.finished_at > now() - interval '7 days') as s7,
         (select max(x.finished_at) from sessions x where x.trainer_id = t.id and x.status = 'concluida') as last_session
-        from trainers t order by t.created_at desc limit 500`),
+        from trainers t where t.kind = 'personal' order by t.created_at desc limit 500`),
     db,
   )
   const users = (
@@ -168,7 +172,7 @@ export async function listTrainers(db: Db = getDb()): Promise<TrainerRow[]> {
         max(last_login_at) filter (where role = 'trainer') as last_login,
         bool_or(disabled_at is not null) filter (where role = 'trainer') as suspended,
         bool_or(must_change_password) filter (where role = 'trainer') as must_change,
-        count(*) filter (where role = 'student')::int as student_logins,
+        count(*) filter (where role = 'student' and not solo)::int as student_logins,
         max(last_login_at) as any_login
         from users group by trainer_id`),
     )

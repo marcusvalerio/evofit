@@ -11,6 +11,7 @@ import { publicProfiles, sendContact } from "@/lib/server/directory"
 import * as A from "@/lib/actions"
 import * as Chat from "@/lib/server/chat"
 import * as Health from "@/lib/server/health"
+import * as Link from "@/lib/server/link"
 import type { DemoData } from "@/lib/types"
 
 let db: Db
@@ -57,7 +58,7 @@ let bia: Acc
 
 beforeAll(async () => {
   db = await pglite()
-  expect(await migrate(db)).toEqual(["001_init.sql", "002_assessments_phone.sql", "003_student_credentials.sql", "0042_exercise_illustrations.sql", "004_fees_checkin.sql", "005_admin.sql", "006_contacts_admin_flag.sql", "007_workout_dates.sql", "008_billing.sql", "009_admin_access.sql", "010_admin_team_notes.sql", "011_whatsapp.sql", "012_whatsapp_leads.sql", "013_reset_terms.sql", "014_errors_email.sql", "015_messages_consent.sql", "016_messages.sql", "017_chat_hours_push.sql", "018_trainer_photo.sql", "019_water_weight.sql", "020_water_hours.sql"])
+  expect(await migrate(db)).toEqual(["001_init.sql", "002_assessments_phone.sql", "003_student_credentials.sql", "0042_exercise_illustrations.sql", "004_fees_checkin.sql", "005_admin.sql", "006_contacts_admin_flag.sql", "007_workout_dates.sql", "008_billing.sql", "009_admin_access.sql", "010_admin_team_notes.sql", "011_whatsapp.sql", "012_whatsapp_leads.sql", "013_reset_terms.sql", "014_errors_email.sql", "015_messages_consent.sql", "016_messages.sql", "017_chat_hours_push.sql", "018_trainer_photo.sql", "019_water_weight.sql", "020_water_hours.sql", "021_solo_link.sql"])
   ana = await signup("Ana Personal", "ana@exemplo.com")
   bia = await signup("Bia Personal", "bia@exemplo.com")
 }, 60_000)
@@ -572,5 +573,138 @@ describe("contato público e admin pelo banco", () => {
     await db.tx((q) => q.query("update users set is_admin = true where lower(email) = 'bia@exemplo.com'"))
     expect(Admin.isAdmin(await Auth.accountFromToken(r!.token, db), "")).toBe(true)
     await expect(db.tx((q) => q.query("update users set is_admin = true where role = 'student'"))).rejects.toThrow()
+  })
+})
+
+describe("conta solo e vínculo com personal", () => {
+  const solo = async (email: string) => {
+    const { token, role } = await Auth.signupSolo({ name: "Lia Treina", email, password: "Senha-segura-1", acceptTerms: true }, db)
+    expect(role).toBe("student")
+    return { token, acc: (await Auth.accountFromToken(token, db))! }
+  }
+  const refresh = async (token: string) => (await Auth.accountFromToken(token, db))!
+  const count = async (sql: string, p: unknown[] = []) => (await db.tx((q) => q.query<{ n: number }>(sql, p))).rows[0].n
+  let lia: { token: string; acc: Acc }
+  let cris: Acc
+
+  beforeAll(async () => {
+    cris = await signup("Cris Personal", "cris@exemplo.com")
+    lia = await solo("lia@exemplo.com")
+    // a pessoa monta a própria ficha (biblioteca) e treina
+    const d = await load(lia.acc)
+    const me = lia.acc.studentId!
+    expect(d.students.map((s) => s.id)).toEqual([me])
+    const w = { ...A.createWorkout(d, "Minha ficha", "tr-lia").workouts.at(-1)!, studentIds: [me], items: [{ ...A.newWorkoutItem("Barbell_Squat"), id: "i1" }] }
+    await Link.applySoloWorkouts(lia.acc, { upsert: [w], delete: [] }, db)
+    // ficha com exercício fora da biblioteca ou para outra pessoa é recusada
+    await expectStatus(Link.applySoloWorkouts(lia.acc, { upsert: [{ ...w, studentIds: ["outro"] }], delete: [] }, db), 403)
+    await expectStatus(Link.applySoloWorkouts(lia.acc, { upsert: [{ ...w, items: [{ ...w.items[0], exerciseId: "ex-inventado" }] }], delete: [] }, db), 400)
+    await act(lia.acc, (x) => A.finishSession(A.startSession(x, me, "tr-lia", "se-lia"), "se-lia"))
+    const tc = { role: "student" as const, trainerId: lia.acc.trainerId, studentId: me }
+    await withTenant(tc, (q) => Health.addWeight(q, tc, 62), db)
+  })
+
+  it("conta solo só vê a si mesma e não usa recursos de personal", async () => {
+    const d = await load(lia.acc)
+    expect(d.workouts.map((w) => w.name)).toEqual(["Minha ficha"])
+    expect(d.sessions).toHaveLength(1)
+    expect((await load(cris)).students).toEqual([])
+    await expectStatus(Link.requestLink(lia.acc, "cris@exemplo.com", db), 403)
+    await expectStatus(Link.applySoloWorkouts(cris, { upsert: [], delete: [] }, db), 403)
+    // admin: conta própria não conta como personal
+    expect((await Admin.listTrainers(db)).some((t) => t.id === lia.acc.trainerId)).toBe(false)
+    expect((await Admin.overview(db)).soloAccounts).toBeGreaterThanOrEqual(1)
+  })
+
+  it("pedido pelo e-mail não revela se a conta existe", async () => {
+    const answers = [await Link.requestLink(cris, "lia@exemplo.com", db), await Link.requestLink(cris, "ninguem-aqui@exemplo.com", db), await Link.requestLink(cris, "ana@exemplo.com", db)]
+    expect(answers).toEqual([{ ok: true }, { ok: true }, { ok: true }])
+    const st = await Link.linkStatus(lia.acc, db)
+    expect(st.pending.map((p) => p.trainerName)).toEqual(["Cris Personal"])
+    // conta de personal não recebe pedido
+    expect(await count("select count(*)::int as n from link_requests r join users u on u.id = r.user_id where u.email = 'ana@exemplo.com'")).toBe(0)
+    // quem se cadastra depois recebe o pedido feito antes
+    const novo = await solo("ninguem-aqui@exemplo.com")
+    expect((await Link.linkStatus(novo.acc, db)).pending).toHaveLength(1)
+  })
+
+  it("limita 10 pedidos por personal por dia", async () => {
+    const dani = await signup("Dani Personal", "dani@exemplo.com")
+    for (let i = 0; i < 10; i++) await Link.requestLink(dani, `x${i}@exemplo.com`, db)
+    await expectStatus(Link.requestLink(dani, "x99@exemplo.com", db), 429)
+  })
+
+  it("código de 6 dígitos expira e limita tentativas", async () => {
+    const eva = await solo("eva@exemplo.com")
+    const edu = await signup("Edu Personal", "edu@exemplo.com")
+    const { code } = await Link.createLinkCode(eva.acc, db)
+    expect(code).toMatch(/^\d{6}$/)
+    const wrong = code === "000000" ? "111111" : "000000"
+    await expectStatus(Link.redeemLinkCode(edu, wrong, db), 400)
+    await expectStatus(Link.redeemLinkCode(edu, wrong, db), 400)
+    await expectStatus(Link.redeemLinkCode(edu, wrong, db), 400)
+    await expectStatus(Link.redeemLinkCode(edu, code, db), 429)
+    // código vencido
+    const fer = await signup("Fer Personal", "fer@exemplo.com")
+    await db.tx((q) => q.query("update link_codes set expires_at = now() - interval '1 minute' where user_id = $1", [eva.acc.userId]))
+    await expectStatus(Link.redeemLinkCode(fer, code, db), 400)
+    // código válido cria o pedido, mas o aluno ainda confirma; uso único
+    const c2 = (await Link.createLinkCode(eva.acc, db)).code
+    expect(await Link.redeemLinkCode(fer, c2, db)).toEqual({ ok: true })
+    expect((await Link.linkStatus(eva.acc, db)).pending.map((p) => [p.trainerName, p.via])).toEqual([["Fer Personal", "code"]])
+    expect((await load(fer)).students).toEqual([])
+    await expectStatus(Link.redeemLinkCode(fer, c2, db), 400)
+  })
+
+  it("recusar não muda nada", async () => {
+    const before = await load(lia.acc)
+    const bruno = await signup("Bruno Personal", "bruno@exemplo.com")
+    await Link.requestLink(bruno, "lia@exemplo.com", db)
+    const req = (await Link.linkStatus(lia.acc, db)).pending.find((p) => p.trainerName === "Bruno Personal")!
+    await expectStatus(Link.decideLink(cris, req.id, true, db), 403)
+    await Link.decideLink(lia.acc, req.id, false, db)
+    await expectStatus(Link.decideLink(lia.acc, req.id, true, db), 410)
+    expect(await load(await refresh(lia.token))).toEqual(before)
+    expect((await load(bruno)).students).toEqual([])
+    expect(await count("select count(*)::int as n from link_consents where user_id = $1 and action = 'declined'", [lia.acc.userId])).toBe(1)
+  })
+
+  it("aceitar move tudo para o personal, que passa a ver", async () => {
+    const soloTrainer = lia.acc.trainerId
+    const req = (await Link.linkStatus(lia.acc, db)).pending.find((p) => p.trainerName === "Cris Personal")!
+    await Link.decideLink(lia.acc, req.id, true, db)
+    const now = await refresh(lia.token)
+    expect(now).toMatchObject({ role: "student", solo: false, trainerId: cris.trainerId })
+    const seen = await load(cris)
+    expect(seen.students.map((s) => s.name)).toEqual(["Lia Treina"])
+    expect(seen.sessions).toHaveLength(1)
+    expect(seen.workouts.map((w) => [w.name, w.studentIds])).toEqual([["Minha ficha", [now.studentId]]])
+    const tc = { role: "trainer" as const, trainerId: cris.trainerId }
+    expect((await withTenant(tc, (q) => Health.loadHealth(q, cris.trainerId, now.studentId!, "2026-11-30"), db)).weights.map((w) => w.kg)).toEqual([62])
+    // o workspace solo deixou de existir; outro personal continua sem ver
+    expect(await count("select count(*)::int as n from trainers where id = $1", [soloTrainer])).toBe(0)
+    expect((await load(bia)).students.some((s) => s.name === "Lia Treina")).toBe(false)
+    expect(await count("select count(*)::int as n from link_consents where user_id = $1 and action = 'accepted' and 'avaliacoes' = any(scopes)", [lia.acc.userId])).toBe(1)
+    // a pessoa continua vendo o próprio histórico, agora no tenant do personal
+    expect((await load(now)).sessions).toHaveLength(1)
+    // só um personal por vez
+    await expectStatus(Link.createLinkCode(now, db), 409)
+    lia.acc = now
+  })
+
+  it("desvincular devolve tudo à conta solo", async () => {
+    const sid = lia.acc.studentId!
+    await act(cris, (x) => A.toggleAssignment(A.saveWorkout(A.createWorkout(x, "Ficha do Cris", "tr-cris"), { ...A.createWorkout(x, "Ficha do Cris", "tr-cris").workouts.at(-1)!, items: [{ ...A.newWorkoutItem("Barbell_Squat"), id: "i9" }] }), "tr-cris", sid))
+    await Link.unlink(lia.acc, db)
+    const back = await refresh(lia.token)
+    expect(back).toMatchObject({ solo: true, role: "student" })
+    expect(back.trainerId).not.toBe(cris.trainerId)
+    const d = await load(back)
+    expect(d.sessions).toHaveLength(1)
+    expect(d.workouts.map((w) => w.name).sort()).toEqual(["Ficha do Cris", "Minha ficha"])
+    expect(d.students.map((s) => s.name)).toEqual(["Lia Treina"])
+    // o personal mantém só o cadastro arquivado
+    expect((await load(cris)).students.map((s) => s.status)).toEqual(["arquivado"])
+    await expectStatus(Link.unlink(back, db), 409)
   })
 })

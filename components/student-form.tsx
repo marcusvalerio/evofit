@@ -7,14 +7,20 @@ import { update, useIsDemo } from "@/lib/store"
 import { Field, Modal, revealFirstError, autoFocusOk } from "./ui"
 import { parseMoney } from "@/lib/finance"
 import { useToast } from "./providers"
+import { LinkStudentModal } from "./link-ui"
+import { Link2 } from "./icons"
 
 const EMPTY: StudentInput = { name: "", goal: "", level: "iniciante", weeklyTarget: 3, notes: "", phone: "", monthlyFee: null, dueDay: null }
 
 export function StudentFormModal({ open, onClose, student, onCreated }: { open: boolean; onClose: () => void; student?: Student; onCreated?: (id: string) => void }) {
-  return open ? <StudentForm onClose={onClose} student={student} onCreated={onCreated} /> : null
+  const [linking, setLinking] = useState(false)
+  if (!open) return null
+  // Novo aluno: quem já usa o EVOFIT é vinculado pelo e-mail ou código (o aluno confirma no app)
+  if (linking && !student) return <LinkStudentModal open onClose={() => (setLinking(false), onClose())} onBack={() => setLinking(false)} />
+  return <StudentForm onClose={onClose} student={student} onCreated={onCreated} onLink={student ? undefined : () => setLinking(true)} />
 }
 
-function StudentForm({ onClose, student, onCreated }: { onClose: () => void; student?: Student; onCreated?: (id: string) => void }) {
+function StudentForm({ onClose, student, onCreated, onLink }: { onClose: () => void; student?: Student; onCreated?: (id: string) => void; onLink?: () => void }) {
   const toast = useToast()
   const demo = useIsDemo()
   const [v, setV] = useState<StudentInput>(student ? { name: student.name, goal: student.goal, level: student.level, weeklyTarget: student.weeklyTarget, notes: student.notes, phone: student.phone, monthlyFee: student.monthlyFee, dueDay: student.dueDay } : EMPTY)
@@ -64,6 +70,11 @@ function StudentForm({ onClose, student, onCreated }: { onClose: () => void; stu
       }
     >
       <form id="student-form" onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
+        {onLink && (
+          <button type="button" className="btn btn-outline sm:col-span-2" onClick={onLink}>
+            <Link2 size={18} aria-hidden /> Aluno já usa o EVOFIT? Vincular por e-mail ou código
+          </button>
+        )}
         <Field label="Nome" error={show.name} className="sm:col-span-2">
           {(p) => <input {...p} className="input" value={v.name} onChange={(e) => set("name", e.target.value)} autoComplete="off" maxLength={80} autoFocus={autoFocusOk()} />}
         </Field>

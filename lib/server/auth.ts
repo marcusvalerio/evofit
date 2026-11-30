@@ -23,6 +23,8 @@ export interface Account {
   onboarded?: boolean
   /** Quando a conta foi criada (ISO). */
   createdAt?: string
+  /** Pessoa que treina sem personal: workspace próprio, usa o app do aluno. */
+  solo?: boolean
 }
 
 export const SESSION_DAYS = 30
@@ -69,6 +71,9 @@ const slugify = (s: string) =>
     .replace(/^-|-$/g, "")
     .slice(0, 40) || "personal"
 
+/** Id do aluno da conta solo (a própria pessoa). */
+export const soloStudentId = () => `al-${randomBytes(6).toString("hex")}`
+
 /* ---------- Limite de tentativas ---------- */
 
 /** Até `max` tentativas por chave a cada `windowMin` minutos. */
@@ -107,14 +112,14 @@ async function createSession(q: Queryable, userId: string, device = "") {
 export async function accountFromToken(token: string | undefined, db: Db = getDb()): Promise<Account | null> {
   if (!token || token.length > 100) return null
   return db.tx(async (q) => {
-    const r = await q.query<{ id: string; email: string | null; username: string | null; role: Account["role"]; trainer_id: string; student_id: string | null; must_change_password: boolean; is_admin: boolean; onboarded_at: unknown; created_at?: Date | string | null }>(
-      `select u.id, u.email, u.username, u.role, u.trainer_id, u.student_id, u.must_change_password, u.is_admin, u.onboarded_at, u.created_at from auth_sessions s join users u on u.id = s.user_id
+    const r = await q.query<{ id: string; email: string | null; username: string | null; role: Account["role"]; trainer_id: string; student_id: string | null; must_change_password: boolean; is_admin: boolean; onboarded_at: unknown; created_at?: Date | string | null; solo?: boolean }>(
+      `select u.id, u.email, u.username, u.role, u.trainer_id, u.student_id, u.must_change_password, u.is_admin, u.onboarded_at, u.created_at, u.solo from auth_sessions s join users u on u.id = s.user_id
        where s.token_hash = $1 and s.expires_at > now() and u.disabled_at is null`,
       [hashToken(token)],
     )
     const u = r.rows[0]
     return u
-      ? { userId: u.id, email: u.email ?? u.username ?? "", role: u.role, trainerId: u.trainer_id, studentId: u.student_id, mustChangePassword: u.must_change_password, isAdmin: !!u.is_admin, onboarded: u.role !== "trainer" || !!u.onboarded_at, createdAt: u.created_at ? new Date(u.created_at).toISOString() : undefined }
+      ? { userId: u.id, email: u.email ?? u.username ?? "", role: u.role, trainerId: u.trainer_id, studentId: u.student_id, mustChangePassword: u.must_change_password, isAdmin: !!u.is_admin, onboarded: u.role !== "trainer" || !!u.onboarded_at, createdAt: u.created_at ? new Date(u.created_at).toISOString() : undefined, solo: !!u.solo }
       : null
   })
 }
@@ -133,7 +138,12 @@ export function strongPasswordError(pw: unknown): string | undefined {
     return "Use 10 caracteres ou mais, com letra maiúscula, minúscula, número e símbolo."
 }
 
-export async function signupTrainer(input: { name: unknown; email: unknown; password: unknown; acceptTerms?: unknown }, db: Db = getDb()) {
+/** Cadastro padrão: pessoa que treina sem personal (conta "solo", usa o app do aluno). */
+export function signupSolo(input: { name: unknown; email: unknown; password: unknown; acceptTerms?: unknown }, db: Db = getDb()) {
+  return signupTrainer(input, db, "solo")
+}
+
+export async function signupTrainer(input: { name: unknown; email: unknown; password: unknown; acceptTerms?: unknown }, db: Db = getDb(), kind: "personal" | "solo" = "personal") {
   const errors: Record<string, string> = { ...validateCredentials(input.email, input.password) }
   const weak = !errors.password && strongPasswordError(input.password)
   if (weak) errors.password = weak
@@ -152,15 +162,32 @@ export async function signupTrainer(input: { name: unknown; email: unknown; pass
     // o perfil do personal é criado com o papel restrito (RLS)
     await q.query("set local role evofit_app")
     await q.query("select set_config('app.role', 'trainer', true), set_config('app.trainer_id', $1, true)", [trainerId])
-    await q.query("insert into trainers (id, slug, name) values ($1, $2, $3)", [trainerId, slug, name])
-    await q.query("reset role")
+    await q.query("insert into trainers (id, slug, name, kind) values ($1, $2, $3, $4)", [trainerId, slug, name, kind])
     const userId = randomUUID()
+    if (kind === "solo") {
+      const studentId = soloStudentId()
+      await q.query("insert into students (trainer_id, id, name, level, weekly_target, status, created_at) values ($1, $2, $3, 'iniciante', 3, 'ativo', now())", [trainerId, studentId, name])
+      await q.query("reset role")
+      await q.query(
+        "insert into users (id, email, password_hash, role, trainer_id, student_id, solo, onboarded_at, terms_accepted_at, terms_version) values ($1, $2, $3, 'student', $4, $5, true, now(), now(), $6)",
+        [userId, email, hash, trainerId, studentId, LEGAL.version],
+      )
+      // convites de personal feitos antes do cadastro viram pedidos de vínculo
+      await q.query(
+        `update link_requests r set user_id = $1, email = null where r.user_id is null and lower(r.email) = $2 and r.status = 'pending' and r.expires_at > now()
+           and not exists (select 1 from link_requests x where x.trainer_id = r.trainer_id and x.user_id = $1 and x.status = 'pending')`,
+        [userId, email],
+      )
+      return { token: await createSession(q, userId), role: "student" as const }
+    }
+    await q.query("reset role")
     await q.query("insert into users (id, email, password_hash, role, trainer_id, terms_accepted_at, terms_version) values ($1, $2, $3, 'trainer', $4, now(), $5)", [userId, email, hash, trainerId, LEGAL.version])
     return { token: await createSession(q, userId), role: "trainer" as const }
   })
-  await notifyAdmin(MSG.newSignup(name, email), "novo_cadastro", "", db)
+  await notifyAdmin(MSG.newSignup(name, email, kind), "novo_cadastro", "", db)
   const { EMAILS, sendLifecycleEmail } = await import("./email")
-  await sendLifecycleEmail(email, "boas_vindas", EMAILS.welcome(name.split(" ")[0]), email, db)
+  const first = name.split(" ")[0]
+  await sendLifecycleEmail(email, "boas_vindas", kind === "solo" ? EMAILS.welcomeSolo(first) : EMAILS.welcome(first), email, db)
   return created
 }
 
@@ -382,6 +409,8 @@ export async function deleteAccount(account: Account, db: Db = getDb()) {
     })
   } else {
     await db.tx((q) => q.query("delete from users where id = $1", [account.userId]))
+    // conta solo: o workspace é só da pessoa; apaga junto (alunos, sessões, fichas em cascata)
+    if (account.solo) await withTenant({ role: "trainer", trainerId: account.trainerId }, (q) => q.query("delete from trainers where id = $1 and kind = 'solo'", [account.trainerId]), db)
   }
 }
 

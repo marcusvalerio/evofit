@@ -9,6 +9,7 @@ import { applyChanges, loadWorkspace, type ChangeEvents } from "@/lib/server/wor
 import type { Account } from "@/lib/server/auth"
 import { HttpError } from "@/lib/server/workspace"
 import type { Changes } from "@/lib/sync"
+import { applySoloWorkouts } from "@/lib/server/link"
 
 const tenant = (a: Account) => (a.role === "trainer" ? { role: "trainer" as const, trainerId: a.trainerId } : { role: "student" as const, trainerId: a.trainerId, studentId: a.studentId! })
 
@@ -19,7 +20,7 @@ export const GET = handle(async () => {
   const admin = isAdmin(a)
   // acesso do personal (teste, assinatura ou liberação manual); o aluno não é bloqueado
   const hasAccess = a.role !== "trainer" || admin || (await trainerHasAccess(a.trainerId))
-  return json({ account: { email: a.email, role: a.role, mustChangePassword: a.mustChangePassword, isAdmin: admin, onboarded: a.onboarded !== false, hasAccess, createdAt: a.createdAt }, data })
+  return json({ account: { email: a.email, role: a.role, mustChangePassword: a.mustChangePassword, isAdmin: admin, onboarded: a.onboarded !== false, hasAccess, createdAt: a.createdAt, solo: !!a.solo }, data })
 })
 
 /** Recebe só o que mudou; o servidor revalida e grava numa transação. */
@@ -31,6 +32,11 @@ export const PATCH = handle(async (req) => {
     throw new HttpError(402, "Seu teste grátis terminou. Escolha um plano em Studio → Plano para continuar.")
   const body = await readJson(req, 1024 * 1024)
   const changes = (body.changes ?? {}) as Changes
+  // conta solo: as fichas da própria pessoa vão pelo workspace dela; o resto segue como aluno
+  if (a.solo && changes.workouts) {
+    await applySoloWorkouts(a, changes.workouts)
+    delete changes.workouts
+  }
   const paid = a.role === "trainer" && changes.students?.upsert.length ? await trainerIsPaid(a.trainerId as string) : undefined
   const events = await withTenant(tenant(a), (q) => applyChanges(q, tenant(a), changes, { paid }))
   await notify(a, events)
