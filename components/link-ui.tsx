@@ -171,7 +171,7 @@ export function LinkPanel() {
 }
 
 /** Studio → Alunos: convidar quem já usa o app (e-mail) ou digitar o código do aluno. */
-export function LinkStudentModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function LinkStudentModal({ open, onClose, onBack }: { open: boolean; onClose: () => void; onBack?: () => void }) {
   const toast = useToast()
   const demo = useDemoState().mode !== "account"
   const [tab, setTab] = useState<"email" | "code">("email")
@@ -204,7 +204,7 @@ export function LinkStudentModal({ open, onClose }: { open: boolean; onClose: ()
     <Modal
       open={open}
       onClose={close}
-      title="Vincular aluno que já treina"
+      title="Novo aluno: vincular quem já usa o EVOFIT"
       description="O aluno vê o pedido no app e decide. Ao aceitar, o histórico dele vem junto."
       footer={
         done ? (
@@ -213,8 +213,8 @@ export function LinkStudentModal({ open, onClose }: { open: boolean; onClose: ()
           </button>
         ) : (
           <>
-            <button type="button" className="btn btn-outline" onClick={close}>
-              Cancelar
+            <button type="button" className="btn btn-outline" onClick={onBack ?? close}>
+              {onBack ? "Voltar" : "Cancelar"}
             </button>
             <button type="submit" form="link-form" className="btn btn-primary" disabled={busy}>
               {busy ? <span className="spinner" aria-hidden /> : <Link2 size={18} aria-hidden />} Enviar pedido

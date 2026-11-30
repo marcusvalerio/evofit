@@ -58,6 +58,10 @@ function layout(title: string, paragraphs: string[], cta?: { label: string; href
 }
 
 export const EMAILS = {
+  welcomeSolo: (name: string) => ({
+    subject: "Bem-vindo(a) ao EVOFIT 💪",
+    ...layout(`Olá, ${name}!`, ["Sua conta está pronta e é grátis durante a beta.", "Monte sua primeira ficha com a biblioteca de exercícios, registre seus treinos e acompanhe peso, água e recordes. Se treinar com um personal, ele pode se vincular a você e seu histórico vai junto."], { label: "Abrir o app", href: `${site()}/aluno` }),
+  }),
   linkInvite: (trainer: string, email: string) => ({
     subject: `${trainer} convidou você para o EVOFIT`,
     ...layout("Você recebeu um convite", [`${trainer} quer acompanhar seus treinos no EVOFIT.`, "Crie sua conta grátis com este e-mail. Depois do cadastro, o pedido aparece no app para você aceitar ou recusar."], { label: "Criar minha conta", href: `${site()}/criar-conta?email=${encodeURIComponent(email)}` }),

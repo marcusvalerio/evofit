@@ -167,6 +167,7 @@ function AdminView({ data, reload }: { data: Payload; reload: () => Promise<void
             ["Personais ativos · 7 dias", o.trainersActive7],
             ["Fichas montadas", o.workouts],
             ["No diretório", o.listed],
+            ["Contas próprias", o.soloAccounts],
             ["Suspensos", o.suspended],
           ].map(([k, v]) => (
             <div key={k}>

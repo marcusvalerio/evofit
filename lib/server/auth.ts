@@ -184,10 +184,10 @@ export async function signupTrainer(input: { name: unknown; email: unknown; pass
     await q.query("insert into users (id, email, password_hash, role, trainer_id, terms_accepted_at, terms_version) values ($1, $2, $3, 'trainer', $4, now(), $5)", [userId, email, hash, trainerId, LEGAL.version])
     return { token: await createSession(q, userId), role: "trainer" as const }
   })
-  if (kind === "solo") return created
-  await notifyAdmin(MSG.newSignup(name, email), "novo_cadastro", "", db)
+  await notifyAdmin(MSG.newSignup(name, email, kind), "novo_cadastro", "", db)
   const { EMAILS, sendLifecycleEmail } = await import("./email")
-  await sendLifecycleEmail(email, "boas_vindas", EMAILS.welcome(name.split(" ")[0]), email, db)
+  const first = name.split(" ")[0]
+  await sendLifecycleEmail(email, "boas_vindas", kind === "solo" ? EMAILS.welcomeSolo(first) : EMAILS.welcome(first), email, db)
   return created
 }
 

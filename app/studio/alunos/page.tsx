@@ -2,13 +2,12 @@
 import { Suspense, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Link2, Search, UserPlus, Users } from "@/components/icons"
+import { Search, UserPlus, Users } from "@/components/icons"
 import { useData } from "@/lib/store"
 import { LEVEL_LABEL } from "@/lib/types"
 import { lastSession, weekCount } from "@/lib/metrics"
 import { relativeDays } from "@/lib/date"
 import { StudentFormModal } from "@/components/student-form"
-import { LinkStudentModal } from "@/components/link-ui"
 import { Avatar, EmptyState, PageHeader, cx, Progress } from "@/components/ui"
 
 export default function AlunosPage() {
@@ -26,7 +25,6 @@ function Alunos() {
   const [q, setQ] = useState("")
   const [status, setStatus] = useState<"ativo" | "arquivado">("ativo")
   const [creating, setCreating] = useState(false)
-  const [linking, setLinking] = useState(false)
 
   // ?novo=1 (atalho vindo do painel) abre o formulário diretamente.
   const fromQuery = params.get("novo") === "1"
@@ -49,14 +47,9 @@ function Alunos() {
         title="Alunos"
         description="Cadastre, acompanhe frequência e consulte o histórico de cada aluno."
         actions={
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn btn-outline" onClick={() => setLinking(true)}>
-              <Link2 size={18} aria-hidden /> Aluno já tem conta
-            </button>
-            <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>
-              <UserPlus size={18} aria-hidden /> Novo aluno
-            </button>
-          </div>
+          <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>
+            <UserPlus size={18} aria-hidden /> Novo aluno
+          </button>
         }
       />
 
@@ -139,7 +132,6 @@ function Alunos() {
         </ul>
       )}
 
-      <LinkStudentModal open={linking} onClose={() => setLinking(false)} />
       <StudentFormModal open={open} onClose={close} onCreated={(id) => router.push(`/studio/alunos/${id}`)} />
     </div>
   )

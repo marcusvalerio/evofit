@@ -611,6 +611,9 @@ describe("conta solo e vínculo com personal", () => {
     expect((await load(cris)).students).toEqual([])
     await expectStatus(Link.requestLink(lia.acc, "cris@exemplo.com", db), 403)
     await expectStatus(Link.applySoloWorkouts(cris, { upsert: [], delete: [] }, db), 403)
+    // admin: conta própria não conta como personal
+    expect((await Admin.listTrainers(db)).some((t) => t.id === lia.acc.trainerId)).toBe(false)
+    expect((await Admin.overview(db)).soloAccounts).toBeGreaterThanOrEqual(1)
   })
 
   it("pedido pelo e-mail não revela se a conta existe", async () => {
