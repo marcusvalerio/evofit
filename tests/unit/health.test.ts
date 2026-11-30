@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { fmtDelta, weightBarHeights, weightDelta, weightPointText, weightProgress, weightSeries } from "@/lib/health"
+import { localClock, mlPerReminder, reminderSentence, reminderText, shouldRemind, validSettings, fmtDelta, weightBarHeights, weightDelta, weightPointText, weightProgress, weightSeries, type WaterSettings } from "@/lib/health"
 
 describe("progresso do peso", () => {
   const series = weightSeries(
@@ -53,5 +53,57 @@ describe("faixa de peso", () => {
     expect(fmtDelta(0)).toBe("0 kg")
     expect(weightPointText(pts, 2, 78)).toBe("10 de mar · −0,8 kg · faltam 2,4 kg")
     expect(weightPointText(pts, 0, null)).toBe("10 de jan · primeiro registro")
+  })
+})
+
+const base: WaterSettings = { goalMl: 3000, remind: true, hours: [9, 11, 14, 16] }
+
+describe("lembrete de água em horários fixos", () => {
+  it("valida horários permitidos", () => {
+    expect(validSettings(base)).toBe(true)
+    expect(validSettings({ ...base, hours: [9, 10] })).toBe(false)
+    expect(validSettings({ ...base, hours: [9, 9] })).toBe(false)
+    expect(validSettings({ ...base, hours: [] })).toBe(false)
+    expect(validSettings({ ...base, remind: false, hours: [] })).toBe(true)
+  })
+  it("ml por lembrete e frase", () => {
+    expect(mlPerReminder(base)).toBe(750)
+    expect(reminderSentence(base)).toBe("4 lembretes por dia (9h, 11h, 14h e 16h), cerca de 750 ml cada.")
+    expect(reminderSentence({ ...base, hours: [19] })).toBe("1 lembrete por dia (19h), cerca de 3000 ml cada.")
+    expect(reminderSentence({ ...base, remind: false })).toMatch(/Sem lembretes/)
+  })
+  it("hora cheia local, em qualquer minuto da hora", () => {
+    expect(localClock(new Date("2026-11-29T12:00:00Z"))).toEqual({ day: "2026-11-29", hour: 9 })
+    expect(localClock(new Date("2026-11-29T12:59:00Z"))).toEqual({ day: "2026-11-29", hour: 9 })
+    expect(localClock(new Date("2026-11-30T01:30:00Z"))).toEqual({ day: "2026-11-29", hour: 22 })
+  })
+})
+
+describe("quem recebe o push", () => {
+  const at = (iso: string, extra: Partial<{ drankMl: number; lastPushAt: Date | null; tz: string }> = {}, s = base) =>
+    shouldRemind(s, { now: new Date(iso), drankMl: 0, lastPushAt: null, ...extra })
+  it("só na hora escolhida", () => {
+    expect(at("2026-11-29T12:07:00Z")).toBe(true) // 9h
+    expect(at("2026-11-29T14:45:00Z")).toBe(true) // 11h
+    expect(at("2026-11-29T22:00:00Z")).toBe(false) // 19h, não escolhida
+    expect(at("2026-11-29T22:00:00Z", {}, { ...base, hours: [19] })).toBe(true)
+    expect(at("2026-11-29T13:00:00Z")).toBe(false) // 10h
+  })
+  it("usa o fuso salvo", () => {
+    expect(at("2026-11-29T09:10:00Z", { tz: "Europe/Lisbon" })).toBe(true) // 9h em Lisboa
+    expect(at("2026-11-29T12:10:00Z", { tz: "Europe/Lisbon" })).toBe(false)
+  })
+  it("meta batida ou desligado não recebe", () => {
+    expect(at("2026-11-29T12:07:00Z", { drankMl: 3000 })).toBe(false)
+    expect(at("2026-11-29T12:07:00Z", {}, { ...base, remind: false })).toBe(false)
+  })
+  it("não duplica no mesmo dia e hora", () => {
+    expect(at("2026-11-29T12:40:00Z", { lastPushAt: new Date("2026-11-29T12:02:00Z") })).toBe(false)
+    expect(at("2026-11-29T14:02:00Z", { lastPushAt: new Date("2026-11-29T12:02:00Z") })).toBe(true)
+    expect(at("2026-11-30T12:02:00Z", { lastPushAt: new Date("2026-11-29T12:02:00Z") })).toBe(true)
+  })
+  it("texto com quanto falta", () => {
+    expect(reminderText(base, 2250)).toBe("Faltam 750 ml para a meta de hoje.")
+    expect(reminderText(base, 500)).toBe("Faltam 2,5 L para a meta de hoje.")
   })
 })

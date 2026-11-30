@@ -2253,7 +2253,7 @@ button.evo-sets-prev:hover, button.evo-sets-prev:focus-visible { background: var
 @keyframes chat-in { from { transform: translateX(24px); opacity: 0 } to { transform: none; opacity: 1 } }
 @media (prefers-reduced-motion: reduce) { .chat-screen { animation: none; } }
 
-/* Peso (tela inicial do aluno) */
+/* Água e peso (tela inicial do aluno) */
 .evo-hc { padding: 16px; }
 .evo-hc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
 .evo-hc-head h3 { margin: 0; font-size: 0.875rem; font-weight: 600; }
@@ -2290,6 +2290,31 @@ button.evo-sets-prev:hover, button.evo-sets-prev:focus-visible { background: var
 :root[data-theme="dark"] .evo-pill.is-gold { color: #f2cf6b; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .evo-pill.is-gold { color: #f2cf6b; } }
 
+/* Cartão de Água: mesmo estilo leve do Peso */
+.evo-wa-add { display: inline-flex; align-items: center; gap: 4px; padding: 0 12px 0 10px; }
+.evo-wt-big small { font-size: 1rem; letter-spacing: 0; color: var(--fg-muted); }
+.evo-water { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.evo-water .evo-wt-label { justify-content: flex-start; }
+.evo-wa-undo { font-size: 0.75rem; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.evo-ring { width: 52px; height: 52px; flex: none; }
+.evo-ring .bg { stroke: var(--surface-2); }
+.evo-ring .fg { stroke: var(--verde-agua); transition: stroke-dashoffset 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), stroke 0.3s; }
+.evo-ring.is-done .fg { stroke: var(--dourado); }
+.evo-ring text { font-size: 11px; font-weight: 400; fill: var(--fg); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .evo-ring .fg { transition: none; } }
+/* Formulário do lembrete de água */
+.evo-wf { padding: 4px 16px 16px; }
+.evo-wf-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; border-top: 1px solid var(--line); font-size: 0.9375rem; }
+.evo-wf > .evo-wf-row:first-child { border-top: 0; }
+.evo-wf-hours { display: flex; flex-wrap: wrap; gap: 8px; }
+.evo-wf-off { opacity: 0.4; }
+.evo-stepper { display: inline-flex; align-items: center; gap: 8px; }
+.evo-stepper button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 1.125rem; font-weight: 600; }
+.evo-stepper output { min-width: 3.5rem; text-align: center; font-weight: 600; }
+.evo-switch { position: relative; width: 48px; height: 28px; flex: none; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); transition: background-color 0.2s; }
+.evo-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 999px; background: #fff; box-shadow: var(--shadow); transition: left 0.2s; }
+.evo-switch[aria-checked="true"] { background: var(--accent-text); }
+.evo-switch[aria-checked="true"]::after { left: 22px; }
 .evo-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* Abertura do app (components/splash.tsx). Curvas do DS: --eo, --io, --sp (landing). */
@@ -2324,3 +2349,43 @@ button.evo-sets-prev:hover, button.evo-sets-prev:focus-visible { background: var
   .evo-splash-row, .evo-splash-mark, .evo-splash-mark circle, .evo-splash-word { animation: none !important; }
   @keyframes spl-rm { 0% { opacity: 0; } 20%, 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 }
+
+/* ---------- Resumo do mês ---------- */
+.evo-mr-banner { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 12px; min-height: 68px; margin-top: 16px; padding: 12px 16px 12px 18px; border-radius: 16px; background: var(--navy); color: #f4f3f1; }
+.evo-mr-banner b { display: block; font: 500 1.0625rem/1.2 var(--font-num); letter-spacing: -0.01em; }
+.evo-mr-banner span span, .evo-mr-banner > span > span { display: block; margin-top: 2px; font: 500 0.8125rem/1.2 var(--font-label); color: rgb(244 243 241 / 0.68); }
+.evo-mr-banner-aura, .evo-mr-aura { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 120% at 92% 10%, rgb(70 184 186 / 0.55), transparent 70%), radial-gradient(45% 90% at 10% 110%, rgb(47 127 129 / 0.6), transparent 70%); }
+.evo-mr-banner:focus-visible { outline: 2px solid var(--petroleo); outline-offset: 2px; }
+.evo-mr-banner { transition: transform 0.15s ease; }
+.evo-mr-banner:active { transform: scale(0.99); }
+.evo-mr-hero { position: relative; isolation: isolate; overflow: hidden; padding: 28px 20px 24px; border-radius: 24px; background: var(--navy); color: #f4f3f1; }
+.evo-mr-kicker { font: 500 0.75rem/1 var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; color: rgb(244 243 241 / 0.68); }
+.evo-mr-title { margin-top: 10px; font: 500 clamp(2.75rem, 12vw, 3.5rem)/1 var(--font-num); letter-spacing: -0.03em; }
+.evo-mr-sub { margin-top: 4px; font: 500 1rem var(--font-label); color: #9ad8d6; }
+.evo-mr-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.evo-mr-stats > div { padding: 14px 16px; }
+.evo-mr-stats > div:last-child { grid-column: 1 / -1; }
+.evo-mr-stats dt { font: 500 0.75rem var(--font-label); color: var(--fg-muted); }
+.evo-mr-stats dd { margin-top: 4px; font: 500 2rem/1 var(--font-num); letter-spacing: -0.02em; color: color-mix(in srgb, var(--fg) 85%, transparent); }
+.evo-mr-vs { font: 500 0.875rem var(--font-label); color: var(--fg-muted); }
+.evo-mr-vs b { font-family: var(--font-num); font-weight: 500; color: var(--fg); }
+.evo-mr-sec { padding: 16px; }
+.evo-mr-h { margin-bottom: 12px; font: 600 0.75rem var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); }
+.evo-mr-bars { display: flex; align-items: flex-end; gap: 8px; height: 112px; }
+.evo-mr-bars li { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
+.evo-mr-bar { width: 100%; max-width: 44px; border-radius: 8px; background: var(--line); }
+.evo-mr-bar[data-on="true"] { background: var(--petroleo); }
+.evo-mr-n { font: 500 0.875rem var(--font-num); }
+.evo-mr-wk { font: 500 0.6875rem var(--font-label); color: var(--fg-muted); white-space: nowrap; }
+.evo-mr-list li { display: flex; align-items: baseline; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.evo-mr-list li:first-child { border-top: 0; padding-top: 0; }
+.evo-mr-list b { font: 500 1rem var(--font-num); }
+.evo-mr-gain { font: 600 0.8125rem var(--font-num); color: #8a6a0c; }
+.evo-mr-medals { display: flex; flex-wrap: wrap; gap: 16px; }
+.evo-mr-medals li { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.evo-mr-medals b { font: 600 0.875rem var(--font-label); }
+.evo-mr-medals small { font-size: 0.75rem; color: var(--fg-muted); }
+.evo-mr-fav { font: 500 1.375rem/1.2 var(--font-num); letter-spacing: -0.01em; }
+.evo-mr-month { display: flex; align-items: center; gap: 12px; }
+@media (prefers-reduced-motion: reduce) { .evo-mr-banner { transition: none; } .evo-mr-banner:active { transform: none; } }
+.evo-mr-stats.is-compact dd { font-size: 1.5rem; }

@@ -14,13 +14,28 @@ import { cx, EmptyState, Progress } from "@/components/ui"
 import { useToast } from "@/components/providers"
 import { getExercise } from "@/lib/catalog"
 import { useHealth } from "@/lib/health-client"
-import { WeightCard } from "@/components/health-cards"
+import { WaterCard, WaterOnboarding, WeightCard } from "@/components/health-cards"
+import { useSyncExternalStore } from "react"
+import { MonthRecapBanner } from "@/components/month-recap"
+import { RECAP_SEEN_KEY, shouldShowRecapCard } from "@/lib/month-recap"
 
 export default function AlunoHome() {
   const { d, student } = useActiveStudent()
   const toast = useToast()
   const router = useRouter()
   const health = useHealth(student?.id ?? null)
+  // Lido só no navegador para não divergir da renderização no servidor.
+  const seen = useSyncExternalStore(
+    () => () => {},
+    () => {
+      try {
+        return localStorage.getItem(RECAP_SEEN_KEY)
+      } catch {
+        return null
+      }
+    },
+    () => undefined,
+  )
 
   if (!student) {
     return (
@@ -66,12 +81,16 @@ export default function AlunoHome() {
   // Semana de segunda a domingo: medalha pequena nos dias com treino concluído.
   const days = weekDays(history, now)
   const medalLevel = [...medalsOf(d, student.id, now)].reverse().find((m) => m.earned)?.level ?? "bronze"
+  const recapMonth = seen === undefined ? null : shouldShowRecapCard(d, student.id, now, seen)
   const others = workouts.filter((w) => w.id !== next?.workout.id)
 
   const start = (workoutId: string) => {
     if (!live) update((x) => startSession(x, student.id, workoutId, uid("se")))
     router.push(`/aluno/treino/${workoutId}`)
   }
+
+  // primeira vez: passo do lembrete de água antes da tela inicial
+  if (health.loaded && !health.settings) return <WaterOnboarding h={health} />
 
   return (
     <div className="fade-in">
@@ -96,8 +115,11 @@ export default function AlunoHome() {
         </p>
       </section>
 
-      {/* Peso fica logo abaixo da frequência da semana. */}
-      <section className="mt-4" aria-label="Hoje">
+      {recapMonth && <MonthRecapBanner month={recapMonth} href={`/aluno/evolucao/${recapMonth}`} />}
+
+      {/* Água e peso ficam logo abaixo da frequência da semana. */}
+      <section className="mt-4 grid gap-3" aria-label="Hoje">
+        <WaterCard h={health} />
         <WeightCard h={health} assessments={d.assessments.filter((a) => a.studentId === student.id)} />
       </section>
 

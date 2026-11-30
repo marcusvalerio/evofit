@@ -96,6 +96,7 @@ const D: Record<string, string> = {
   Barbell: "<rect x=\"3\" y=\"7\" width=\"4.5\" height=\"10\" rx=\"1.6\"/><rect x=\"16.5\" y=\"7\" width=\"4.5\" height=\"10\" rx=\"1.6\"/><path d=\"M7.5 12h9M1.5 12H3M21 12h1.5\"/>",
   Bench: "<path d=\"M3 9h18M6 9v8M18 9v8M4 17h4M16 17h4\"/>",
   JumpRope: "<path d=\"M5 3v6M19 3v6M5 9v3a7 7 0 0 0 14 0V9\"/>",
+  Droplet: "<path d=\"M12 3.5c3 3.6 6 7 6 10.5a6 6 0 0 1-12 0c0-3.5 3-6.9 6-10.5Z\"/>",
   Bottle: "<path d=\"M10 3h4v2.5l1.5 2.5V19a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V8L10 5.5ZM8.5 12h7\"/>",
   Sneaker: "<path d=\"M3 15c0-3.5.8-7 2.5-8.5l2.5 1.7c1.5 1 3 1 4.3-.1l1-.8 4.7 4.2c2.5.5 3.5 1.8 3.5 4V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 15.5h18\"/>",
   Scale: "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"4.5\"/><path d=\"M8 10a5 5 0 0 1 8 0M12 10.5l1.5-2\"/>",
@@ -165,7 +166,7 @@ export const Lightbulb = make("Lightbulb"), Ban = make("Ban"), AlertTriangle = m
 export const SlidersHorizontal = make("SlidersHorizontal"), Monitor = make("Monitor"), Smartphone = make("Smartphone"), Moon = make("Moon"), Sun = make("Sun"), CloudOff = make("CloudOff")
 export const Database = make("Database"), FlaskConical = make("FlaskConical"), Radar = make("Radar"), MapPin = make("MapPin"), Video = make("Video"), Volume2 = make("Volume2")
 export const VolumeX = make("VolumeX"), Wallet = make("Wallet"), CheckCircle2 = make("CheckCircle2"), Kettlebell = make("Kettlebell"), WeightPlate = make("WeightPlate"), Barbell = make("Barbell")
-export const Bench = make("Bench"), JumpRope = make("JumpRope"), Bottle = make("Bottle"), Sneaker = make("Sneaker"), Scale = make("Scale"), Home = make("Home")
+export const Bench = make("Bench"), JumpRope = make("JumpRope"), Bottle = make("Bottle"), Droplet = make("Droplet"), Sneaker = make("Sneaker"), Scale = make("Scale"), Home = make("Home")
 export const BarChart = make("BarChart"), Flame = make("Flame"), Heart = make("Heart"), MedicineBall = make("MedicineBall"), Shaker = make("Shaker"), PlyoBox = make("PlyoBox")
 export const YogaMat = make("YogaMat"), PullUpBar = make("PullUpBar"), UserRoundPlus = make("UserRoundPlus"), TriangleAlert = make("TriangleAlert")
 export const Bell = make("Bell"), Camera = make("Camera")
