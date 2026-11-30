@@ -11,6 +11,8 @@ const fmtMedalDate = (iso: string) => medalDateFmt.format(new Date(iso)).replace
 import { Avatar, EmptyState } from "@/components/ui"
 import { WaterSettingsPanel } from "@/components/health-cards"
 import { PushToggle } from "@/components/push-toggle"
+import { MonthList } from "@/components/month-recap"
+import { monthsWithWorkouts } from "@/lib/month-recap"
 
 export default function PerfilAlunoPage() {
   const { d, student } = useActiveStudent()
@@ -82,6 +84,10 @@ export default function PerfilAlunoPage() {
       </ul>
 
       <WaterSettingsPanel studentId={student.id} />
+
+      <h2 className="t-eyebrow mt-8">Sua evolução por mês</h2>
+      <MonthList months={monthsWithWorkouts(d, student.id)} hrefOf={(k) => `/aluno/evolucao/${k}`} />
+
       <div className="mt-4">
         <PushToggle />
       </div>

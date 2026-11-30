@@ -16,6 +16,8 @@ import { Avatar, ConfirmDialog, EmptyState, Field, NotFoundState, Stat } from "@
 import { useToast } from "@/components/providers"
 import { StudentAccessDialog } from "@/components/student-access"
 import { TargetWeight } from "@/components/health-cards"
+import { fmtMinutes, monthLabel, monthRecap, previousMonth } from "@/lib/month-recap"
+import { formatKg } from "@/lib/story-card"
 
 export default function AlunoDetalhe() {
   const { id } = useParams<{ id: string }>()
@@ -45,6 +47,8 @@ export default function AlunoDetalhe() {
   const chosen = exerciseId && tracked.some((t) => t.id === exerciseId) ? exerciseId : tracked[0]?.id
   const progression = chosen ? loadProgression(d, student.id, chosen) : []
   const archived = student.status === "arquivado"
+  const recapMonth = previousMonth()
+  const recap = monthRecap(d, student.id, recapMonth)
 
   const openAsStudent = () => {
     update((x) => ({ ...x, activeStudentId: student.id }))
@@ -182,6 +186,37 @@ export default function AlunoDetalhe() {
           />
         </section>
       </div>
+
+      <section className="card mt-6 p-5" aria-labelledby="resumo-title">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="resumo-title" className="t-h2">
+            Resumo mensal
+          </h2>
+          <span className="text-sm text-muted">{monthLabel(recapMonth)}</span>
+        </div>
+        {recap.workouts === 0 ? (
+          <p className="mt-3 text-sm text-muted">Nenhum treino concluído no mês passado.</p>
+        ) : (
+          <>
+            <dl className="evo-mr-stats is-compact mt-4 sm:!grid-cols-4">
+              {[
+                ["Treinos", String(recap.workouts)],
+                ["Tempo total", fmtMinutes(recap.minutes)],
+                ["Recordes", String(recap.records.length)],
+                ["Volume", recap.volumeKg ? formatKg(recap.volumeKg, true) : "—"],
+              ].map(([l, v]) => (
+                <div key={l} className="card !col-auto">
+                  <dt>{l}</dt>
+                  <dd className="tabular">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <Link href={`/studio/alunos/${student.id}/evolucao/${recapMonth}`} className="btn btn-outline btn-sm mt-4">
+              Ver resumo de {monthLabel(recapMonth).split(" ")[0].toLowerCase()}
+            </Link>
+          </>
+        )}
+      </section>
 
       <TargetWeight studentId={student.id} />
 
