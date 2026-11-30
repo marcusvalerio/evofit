@@ -55,7 +55,7 @@ export default function AvisosPage() {
       ) : (
         groups.map((g) => (
           <section key={g.p} className="mt-8" aria-labelledby={`g-${g.p}`}>
-            <h2 id={`g-${g.p}`} className="t-eyebrow">{LABEL[g.p]}</h2>
+            <h2 id={`g-${g.p}`} className="t-section">{LABEL[g.p]}</h2>
             <ul className="mt-3 space-y-2">
               {g.items.map((n: Notice) => {
                 const Icon = ICON[n.kind]

@@ -66,7 +66,7 @@ export default function AvaliacaoAluno() {
         <div className="flex min-w-0 flex-1 items-center gap-4">
           <Avatar name={student.name} size="lg" />
           <div className="min-w-0">
-            <p className="t-eyebrow">Avaliação física</p>
+            <p className="t-section">Avaliação física</p>
             <h1 className="t-h1 truncate">{student.name}</h1>
             <p className="text-sm text-muted">
               {list.length ? `${list.length} ${list.length === 1 ? "avaliação" : "avaliações"} · primeira em ${fmtIsoDay(list[0].date)}` : "Nenhuma avaliação registrada"}

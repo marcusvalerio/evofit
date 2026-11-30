@@ -7,7 +7,8 @@ import { usePathname, useRouter } from "next/navigation"
 import { BarChart, Check, Home, LayoutDashboard, MessageCircle, UserRound } from "@/components/icons"
 import { update, useDemoState } from "@/lib/store"
 import { Brand, DemoBanner, ThemeToggle } from "./chrome"
-import { Avatar, LoadingScreen, Modal, NotFoundState, cx } from "./ui"
+import { Avatar, Modal, NotFoundState, cx } from "./ui"
+import { StudentHomeSkeleton, WorkoutSkeleton } from "./skeletons"
 import { useToast } from "./providers"
 import { FirstAccessPassword } from "./first-access"
 import { usePrecacheWorkouts } from "./offline"
@@ -31,9 +32,9 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
 
   const mustChange = role === "student" && !!account?.mustChangePassword
   usePrecacheWorkouts(data, student?.id ?? null)
-  let content: React.ReactNode = gated ? <GateScreen /> : data ? children : <LoadingScreen action={false} />
+  let content: React.ReactNode = gated ? <GateScreen /> : data ? children : inWorkout ? <WorkoutSkeleton /> : <StudentHomeSkeleton />
   if (data && mustChange) content = <FirstAccessPassword login={account?.email ?? ""} />
-  else if (data && role === "trainer") content = <LoadingScreen action={false} />
+  else if (data && role === "trainer") content = <StudentHomeSkeleton />
   else if (data && role === "student" && !student)
     content = (
       <NotFoundState title="Acesso pausado" href="/" cta="Ir para o início">

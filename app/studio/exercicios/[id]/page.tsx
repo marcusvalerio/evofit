@@ -38,7 +38,7 @@ export default function ExerciseDetailPage() {
       </Link>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="t-eyebrow mb-1">
+          <p className="t-section mb-1">
             {ex.group} · {ex.custom ? "Exercício próprio" : ex.category}
           </p>
           <h1 className="t-h1">{ex.name}</h1>
@@ -57,7 +57,7 @@ export default function ExerciseDetailPage() {
       </div>
 
       <div className="card p-4 sm:p-6">
-        <p className="t-eyebrow mb-4">Como o aluno vê</p>
+        <p className="t-section mb-4">Como o aluno vê</p>
         <ExerciseGuide d={d} id={id} />
       </div>
 

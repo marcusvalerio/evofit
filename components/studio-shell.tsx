@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation"
 import { Bell, MessageCircle, BadgeCheck, ClipboardList, Dumbbell, LayoutDashboard, Ruler, Search, ShieldCheck, Smartphone, UserRound, Users, Wallet } from "@/components/icons"
 import { GlassNav } from "./glass-nav"
 import { Brand, DemoBanner, ThemeToggle } from "./chrome"
-import { Avatar, cx, LoadingScreen, NotFoundState } from "./ui"
+import { Avatar, cx, NotFoundState } from "./ui"
+import { StudioSkeleton } from "./skeletons"
 import { useDemoState } from "@/lib/store"
 import { FirstAccessPassword } from "./first-access"
 import { AccessLocked, Onboarding } from "./onboarding"
@@ -71,7 +72,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
           <div className="mt-8 border-t border-line pt-4">
-            <p className="t-eyebrow px-3 pb-2">Outras experiências</p>
+            <p className="t-section px-3 pb-2">Outras experiências</p>
             {!trainerAccount && (
             <Link href="/aluno" className="flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted hover:bg-line hover:text-fg">
               <Smartphone size={17} aria-hidden /> App do aluno
@@ -131,7 +132,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
             {gated ? (
               <GateScreen />
             ) : !data ? (
-              <LoadingScreen />
+              <StudioSkeleton />
             ) : mustChange ? (
               <FirstAccessPassword login={account?.email ?? ""} who="trainer" />
             ) : needsOnboarding ? (

@@ -50,7 +50,7 @@ export default function PerfilAlunoPage() {
         ))}
       </dl>
 
-      <h2 className="t-eyebrow mt-8">Medalhas</h2>
+      <h2 className="t-section mt-6">Medalhas</h2>
       <p className="mt-1 text-sm text-muted">Toque numa medalha para ver o verso.</p>
       <ul className="medal-grid mt-3">
         {medals.map((m, i) => {
@@ -59,7 +59,7 @@ export default function PerfilAlunoPage() {
           const label = `Medalha ${m.title}, ${m.rule}${m.earned ? (date ? `, conquistada em ${fmtMedalDate(date)}` : ", conquistada") : `, bloqueada. ${miss!.falta}`}`
           return (
             <li key={m.level} className={m.earned ? "medal-card" : "medal-card locked"}>
-              <FlipMedal level={m.level} locked={!m.earned} size={140} label={label}>
+              <FlipMedal level={m.level} locked={!m.earned} size={88} label={label}>
                 <b>{m.title}</b>
                 <span>{m.rule}</span>
                 {m.earned ? (
@@ -85,7 +85,7 @@ export default function PerfilAlunoPage() {
 
       <WaterSettingsPanel studentId={student.id} />
 
-      <h2 className="t-eyebrow mt-8">Sua evolução por mês</h2>
+      <h2 className="t-section mt-6">Sua evolução por mês</h2>
       <MonthList months={monthsWithWorkouts(d, student.id)} hrefOf={(k) => `/aluno/evolucao/${k}`} />
 
       <div className="mt-4">
