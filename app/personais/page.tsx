@@ -51,7 +51,7 @@ function Directory() {
   return (
     <div className="fade-in">
       <section className="mb-8 max-w-2xl">
-        <p className="t-eyebrow">Diretório EVOFIT</p>
+        <p className="t-eyebrow">Diretório de personais</p>
         <h1 className="t-display mt-2">Encontre um personal trainer</h1>
         <p className="mt-3 text-lg text-muted">Busque por cidade ou região e filtre por modalidade e especialidade. Só aparecem profissionais que optaram por estar no diretório.</p>
       </section>
@@ -114,7 +114,7 @@ function Directory() {
             </Link>
           }
         >
-          Os primeiros personais do EVOFIT estão montando seus perfis. Volte em breve.
+          Os primeiros personais do evofit estão montando seus perfis. Volte em breve.
         </EmptyState>
       ) : results.length === 0 ? (
         <EmptyState
@@ -162,7 +162,7 @@ function Directory() {
                     </span>
                   ))}
                 </div>
-                <p className="mt-3 text-xs text-muted">{!p.fictional ? "Profissional cadastrado no EVOFIT" : own && p.slug === own.slug ? "Seu perfil (demonstração)" : "Perfil fictício de demonstração"}</p>
+                <p className="mt-3 text-xs text-muted">{!p.fictional ? "Profissional cadastrado no evofit" : own && p.slug === own.slug ? "Seu perfil (demonstração)" : "Perfil fictício de demonstração"}</p>
               </Link>
             </li>
           ))}

@@ -21,7 +21,7 @@ export function InviteDialog({ studentId, studentName, onClose }: { studentId: s
   }, [studentId])
 
   const first = studentName.split(" ")[0]
-  const text = res?.url ? `Oi, ${first}! Seus treinos estão no EVOFIT. Crie seu acesso por este link: ${res.url}` : ""
+  const text = res?.url ? `Oi, ${first}! Seus treinos estão no evofit. Crie seu acesso por este link: ${res.url}` : ""
 
   return (
     <Modal open onClose={onClose} title={`Convidar ${first} para o app`} description="O aluno cria e-mail e senha pelo link e passa a ver os treinos que você atribuir.">
@@ -57,7 +57,7 @@ export function InviteDialog({ studentId, studentName, onClose }: { studentId: s
               <MessageCircle size={16} aria-hidden /> WhatsApp
             </a>
             {"share" in navigator && (
-              <button type="button" className="btn btn-ghost" onClick={() => navigator.share({ title: "Convite EVOFIT", text }).catch(() => {})}>
+              <button type="button" className="btn btn-ghost" onClick={() => navigator.share({ title: "Convite evofit", text }).catch(() => {})}>
                 <Share2 size={16} aria-hidden /> Compartilhar
               </button>
             )}

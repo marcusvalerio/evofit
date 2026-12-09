@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "EVOFIT",
-    short_name: "EVOFIT",
+    name: "evofit",
+    short_name: "evofit",
     description: "Seus treinos, mesmo sem internet na academia.",
     start_url: "/aluno",
     scope: "/",

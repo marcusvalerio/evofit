@@ -204,7 +204,7 @@ export function LinkStudentModal({ open, onClose, onBack }: { open: boolean; onC
     <Modal
       open={open}
       onClose={close}
-      title="Novo aluno: vincular quem já usa o EVOFIT"
+      title="Novo aluno: vincular quem já usa o evofit"
       description="O aluno vê o pedido no app e decide. Ao aceitar, o histórico dele vem junto."
       footer={
         done ? (

@@ -1,9 +1,10 @@
 import path from "node:path"
 import sharp from "sharp"
+import { MARK_SHAPES, WORDMARK } from "./brand-mark"
 import { catalogExercise } from "./catalog"
 
 /**
- * Animação com a marca EVOFIT gerada a partir dos dois quadros do catálogo (posição inicial → final, com
+ * Animação com a marca evofit gerada a partir dos dois quadros do catálogo (posição inicial → final, com
  * transição suave). Gerada sob demanda e guardada em cache pela CDN — nada é armazenado no repositório.
  */
 export type AnimFormat = "gif" | "webp"
@@ -12,14 +13,15 @@ const W = 480
 const H = 320
 const BAR = 60
 const ROOT = process.cwd()
-const FONTS = path.join(ROOT, "node_modules/geist/dist/fonts/geist-sans")
+/** Fontes do DS (OFL): DM Sans para o nome do exercício, Onest para rótulos. */
+const FONTS = path.join(ROOT, "lib/fonts")
 const IMG = path.join(ROOT, "public/exercises/img")
 
-const C = { cobblestone: "#1F282E", cotton: "#E4E3DC", otan: "#FF4E20", gravy: "#B83312", muted: "#BCC2C5" }
+const C = { navy: "#0F1C1F", petroleo: "#2F7F81", agua: "#46B8BA", aguaClara: "#9AD8D6", menta: "#DCEDEC" }
 
-/** Cinza → Cobblestone (sombras) … Cotton (luzes). */
-const DUO_SHADOW = [31, 40, 46]
-const DUO_LIGHT = [228, 227, 220]
+/** Cinza → navy (sombras) … menta (luzes). */
+const DUO_SHADOW = [15, 28, 31]
+const DUO_LIGHT = [220, 237, 236]
 function duotone(gray: Buffer) {
   const out = Buffer.alloc(gray.length * 3)
   for (let i = 0; i < gray.length; i++)
@@ -27,14 +29,22 @@ function duotone(gray: Buffer) {
   return out
 }
 
-/** Símbolo EVOFIT (pico facetado) para a barra da animação. */
-const MARK = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 100 100"><g fill="#46B8BA"><rect x="0.00" y="35.95" width="13.28" height="3.05" rx="1.53"/><rect x="0.00" y="47.96" width="13.28" height="4.07" rx="2.04"/><rect x="0.00" y="61.00" width="13.28" height="3.05" rx="1.53"/><rect x="17.34" y="22.58" width="13.28" height="3.32" rx="1.66"/><rect x="17.34" y="34.44" width="13.28" height="4.34" rx="2.17"/><rect x="17.34" y="47.32" width="13.28" height="5.36" rx="2.68"/><rect x="17.34" y="61.22" width="13.28" height="4.34" rx="2.17"/><rect x="17.34" y="74.10" width="13.28" height="3.32" rx="1.66"/><rect x="34.69" y="9.03" width="13.28" height="3.59" rx="1.79"/><rect x="34.69" y="20.56" width="13.28" height="4.60" rx="2.30"/><rect x="34.69" y="33.11" width="13.28" height="5.62" rx="2.81"/><rect x="34.69" y="46.68" width="13.28" height="6.64" rx="3.32"/><rect x="34.69" y="61.27" width="13.28" height="5.62" rx="2.81"/><rect x="34.69" y="74.83" width="13.28" height="4.60" rx="2.30"/><rect x="34.69" y="87.38" width="13.28" height="3.59" rx="1.79"/><rect x="52.03" y="9.03" width="13.28" height="3.59" rx="1.79"/><rect x="52.03" y="20.56" width="13.28" height="4.60" rx="2.30"/><rect x="52.03" y="33.11" width="13.28" height="5.62" rx="2.81"/><rect x="52.03" y="46.68" width="13.28" height="6.64" rx="3.32"/><rect x="52.03" y="61.27" width="13.28" height="5.62" rx="2.81"/><rect x="52.03" y="74.83" width="13.28" height="4.60" rx="2.30"/><rect x="52.03" y="87.38" width="13.28" height="3.59" rx="1.79"/><rect x="69.38" y="22.58" width="13.28" height="3.32" rx="1.66"/><rect x="69.38" y="34.44" width="13.28" height="4.34" rx="2.17"/><rect x="69.38" y="47.32" width="13.28" height="5.36" rx="2.68"/><rect x="69.38" y="61.22" width="13.28" height="4.34" rx="2.17"/><rect x="69.38" y="74.10" width="13.28" height="3.32" rx="1.66"/><rect x="86.72" y="35.95" width="13.28" height="3.05" rx="1.53"/><rect x="86.72" y="47.96" width="13.28" height="4.07" rx="2.04"/><rect x="86.72" y="61.00" width="13.28" height="3.05" rx="1.53"/></g></svg>`)
+/** Marca atual: símbolo V (MARK_SHAPES) + nome (WORDMARK, Unbounded 800 em path), nunca texto em fonte. */
+const MARK_PX = 22
+const WORD_H = 15
+const WORD_W = Math.round((WORD_H * 3826) / 854)
+const MARK = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${MARK_PX}" height="${MARK_PX}" viewBox="0 0 100 100"><g fill="${C.agua}">${MARK_SHAPES}</g></svg>`)
+const WORD = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${WORD_W}" height="${WORD_H}" viewBox="${WORDMARK.viewBox}"><path fill="${C.menta}" d="${WORDMARK.d}"/></svg>`)
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 
-function text(markup: string, font: string, size: number, color: string) {
+type Font = { file: string; family: string }
+const NAME_FONT: Font = { file: "DMSans-Bold.ttf", family: "DM Sans Bold" }
+const LABEL_FONT: Font = { file: "Onest-SemiBold.ttf", family: "Onest SemiBold" }
+
+function text(markup: string, font: Font, size: number, color: string) {
   return sharp({
-    text: { text: `<span foreground="${color}" size="${Math.round(size * 1024)}">${markup}</span>`, fontfile: path.join(FONTS, font), font: "Geist", rgba: true, dpi: 72 },
+    text: { text: `<span foreground="${color}" size="${Math.round(size * 1024)}">${markup}</span>`, fontfile: path.join(FONTS, font.file), font: font.family, rgba: true, dpi: 72 },
   })
     .png()
     .toBuffer({ resolveWithObject: true })
@@ -43,20 +53,20 @@ function text(markup: string, font: string, size: number, color: string) {
 /** Nome do exercício reduzido até caber na barra (fonte menor e, se preciso, reticências). */
 async function fittedName(name: string, maxWidth: number) {
   for (const size of [17, 16, 15, 14]) {
-    const r = await text(escape(name), "Geist-Bold.ttf", size, C.cotton)
+    const r = await text(escape(name), NAME_FONT, size, C.menta)
     if (r.info.width <= maxWidth) return r
   }
   let cut = name
   while (cut.length > 8) {
     cut = cut.slice(0, -1).trimEnd()
-    const r = await text(`${escape(cut)}…`, "Geist-Bold.ttf", 14, C.cotton)
+    const r = await text(`${escape(cut)}…`, NAME_FONT, 14, C.menta)
     if (r.info.width <= maxWidth) return r
   }
-  return text(escape(cut), "Geist-Bold.ttf", 14, C.cotton)
+  return text(escape(cut), NAME_FONT, 14, C.menta)
 }
 
-async function pill(label: string, bg: string) {
-  const t = await text(`<b>${label}</b>`, "Geist-Bold.ttf", 11, C.cotton)
+async function pill(label: string, bg: string, fg: string) {
+  const t = await text(`<b>${label}</b>`, LABEL_FONT, 11, fg)
   const w = t.info.width + 16
   const h = 20
   const shape = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="10" fill="${bg}"/></svg>`)
@@ -74,7 +84,7 @@ export async function renderExerciseAnimation(id: string, format: AnimFormat): P
   const ex = catalogExercise(id)
   if (!ex || ex.frames < 2) return null
 
-  // Duotone EVOFIT: sombras em Cobblestone, luzes em Cotton — o acervo fica coeso com a interface.
+  // Duotone da marca: sombras em navy, luzes em menta — o acervo fica coeso com a interface.
   const [a, b] = await Promise.all(
     [0, 1].map((i) =>
       sharp(path.join(IMG, `${id}-${i}.webp`))
@@ -93,23 +103,22 @@ export async function renderExerciseAnimation(id: string, format: AnimFormat): P
     return o
   }
 
-  const [word, sub, start, end] = await Promise.all([
-    text("evofit", "Geist-SemiBold.ttf", 21, C.cotton),
-    text("BIBLIOTECA EVOFIT", "Geist-SemiBold.ttf", 10, C.muted),
-    pill("INÍCIO", C.cobblestone),
-    pill("FIM", C.gravy),
+  const [sub, start, end] = await Promise.all([
+    text("BIBLIOTECA", LABEL_FONT, 10, C.aguaClara),
+    pill("INÍCIO", C.petroleo, C.menta),
+    pill("FIM", C.agua, C.navy),
   ])
-  const brandW = 22 + 6 + word.info.width
+  const brandW = MARK_PX + 6 + WORD_W
   const name = await fittedName(ex.name, W - 28 - brandW - 16)
 
   const chrome = [
     { input: sub.data, left: 14, top: H + 12 },
     { input: name.data, left: 14, top: H + 27 },
-    { input: MARK, left: W - 14 - brandW, top: H + 19 },
-    { input: word.data, left: W - 14 - word.info.width, top: H + 17 },
+    { input: MARK, left: W - 14 - brandW, top: H + Math.round((BAR - MARK_PX) / 2) },
+    { input: WORD, left: W - 14 - WORD_W, top: H + Math.round((BAR - WORD_H) / 2) + 2 },
   ]
   const frame = (raw: Buffer, label: Buffer | null) =>
-    sharp({ create: { width: W, height: H + BAR, channels: 3, background: C.cobblestone } })
+    sharp({ create: { width: W, height: H + BAR, channels: 3, background: C.navy } })
       .composite([{ input: raw, raw: { width: W, height: H, channels: 3 }, left: 0, top: 0 }, ...(label ? [{ input: label, left: 10, top: 10 }] : []), ...chrome])
       .removeAlpha()
       .raw()

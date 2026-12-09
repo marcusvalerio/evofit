@@ -9,9 +9,9 @@ import { demoEnabled } from "@/lib/demo-mode"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: { default: "EVOFIT — plataforma para personal trainers", template: "%s · EVOFIT" },
+  title: { default: "evofit — plataforma para personal trainers", template: "%s · evofit" },
   description: "Para personal trainers autônomos: monte fichas, acompanhe a execução série a série pelo celular do aluno e veja quem precisa de atenção.",
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "EVOFIT" },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "evofit" },
 }
 
 export const viewport: Viewport = {
@@ -20,7 +20,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f4f3f1" },
-    { media: "(prefers-color-scheme: dark)", color: "#101012" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1c1f" },
   ],
 }
 

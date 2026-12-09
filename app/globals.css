@@ -1,17 +1,14 @@
 @import "tailwindcss";
 
 /*
- * EVOFIT Design System — paleta Grafite & Verde-água.
- * Dourado só para conquistas (PR, medalhas); coral/vermelho só para alertas.
- *
- * As variáveis --mp-* mantêm os nomes antigos para não quebrar componentes:
- *   --mp-cotton       #F4F4F3  fundo claro (neutro, sem tom esverdeado)
- *   --mp-sandstone    #E9E9E7  superfícies secundárias, trilhos
- *   --mp-otan         #46B8BA  petróleo claro: destaque sobre superfície escura (texto escuro por cima)
- *   --mp-gravy        #1E2224  grafite: CTA principal (texto branco) e realce de marca no claro
- *   --mp-cobblestone  #18181B  texto principal, superfícies escuras
- *   --mp-smoke        #62626A  texto secundário
- * No escuro o CTA vira #46B8BA com texto #101012. Âmbar só para avisos (--warning).
+ * As variáveis --mp-* mantêm os nomes antigos só para não quebrar componentes; os valores são os do DS:
+ *   --mp-cotton       #F4F3F1  fundo claro
+ *   --mp-sandstone    #EAE9E5  superfícies secundárias, trilhos
+ *   --mp-otan         #46B8BA  verde-água: destaque sobre superfície escura (texto navy por cima)
+ *   --mp-gravy        #0F1C1F  navy: CTA principal (texto claro) e realce de marca no claro
+ *   --mp-cobblestone  #0F1C1F  navy: texto principal, superfícies escuras
+ *   --mp-smoke        #646C6E  texto secundário
+ * No escuro o CTA vira #46B8BA com texto navy. Âmbar só para avisos (--warning).
  * Design System evofit: navy #0F1C1F (base), petróleo #2F7F81, verde-água #46B8BA, menta #DCEDEC,
  * gelo #F3F3F1, fundo #F4F3F1, cinza #646C6E; limão #F1FF93 só ação; dourado só conquista; coral só alerta.
  * Fontes: DM Sans (títulos), Inter Tight (números), Onest (rótulos), Inter (texto). Cantos 8/12/20/32.
@@ -63,8 +60,8 @@
   --danger: #b42318;
   --danger-soft: rgb(180 35 24 / 0.1);
   --focus: var(--mp-gravy);
-  --shadow: 0 1px 2px rgb(24 24 27 / 0.05), 0 8px 24px -16px rgb(24 24 27 / 0.22);
-  --shadow-lg: 0 30px 80px -30px rgb(24 24 27 / 0.45);
+  --shadow: 0 1px 2px rgb(15 28 31 / 0.05), 0 8px 24px -16px rgb(15 28 31 / 0.22);
+  --shadow-lg: 0 30px 80px -30px rgb(15 28 31 / 0.45);
   --radius: 20px;
   --r-8: 8px;
   --r-12: 12px;
@@ -77,7 +74,7 @@
   --limao: #f1ff93;
   --dourado: #e6b422;
   --coral: #f26b4e;
-  --swell-ink: rgb(30 34 36 / 0.16);
+  --swell-ink: rgb(15 28 31 / 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -231,9 +228,9 @@
 
 @layer components {
   /* ---------- Tipografia ----------
-   * Outfit (títulos) em 500–700, Inter (interface) em 400–600.
-   * Peso 800+ é reservado ao logotipo. */
-  /* Logotipo: "evofit" em minúsculas, Outfit 600, espaçamento fechado. */
+   * DM Sans (títulos), Inter Tight (números), Onest (rótulos), Inter (texto).
+   * O nome da marca nunca é texto: usa WORDMARK (lib/brand-mark.ts, Unbounded 800 em path). */
+  /* Legado: sem uso para o nome da marca. */
   .t-brand {
     font-family: var(--font-display);
     font-weight: 800;
@@ -603,7 +600,7 @@
     animation: pop 0.18s ease-out;
   }
   .dialog::backdrop {
-    background: rgb(24 24 27 / 0.5);
+    background: rgb(15 28 31 / 0.5);
     backdrop-filter: blur(4px);
   }
   @media (max-width: 639px) {
@@ -674,8 +671,8 @@
     border: 1px solid var(--line);
   }
   /*
-   * Duotone EVOFIT nas fotos do catálogo (sombras Cobblestone, luzes Cotton), sem gerar arquivos novos:
-   * a foto vira cinza, ::before eleva o preto até Cobblestone e ::after leva o branco até Cotton.
+   * Duotone da marca nas fotos do catálogo (sombras navy, luzes no fundo claro), sem gerar arquivos novos:
+   * a foto vira cinza, ::before eleva o preto até navy e ::after leva o branco até o fundo claro.
    */
   .demo img,
   .thumb img {
@@ -738,7 +735,7 @@
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    background: rgb(24 24 27 / 0.8);
+    background: rgb(15 28 31 / 0.8);
     color: var(--mp-cotton);
   }
   .demo-label-b {
@@ -822,7 +819,7 @@
     justify-content: center;
     gap: 0.375rem;
     color: var(--mp-cotton);
-    background: radial-gradient(120% 120% at 30% 20%, rgb(30 34 36 / 0.5), transparent 60%), var(--mp-cobblestone);
+    background: radial-gradient(120% 120% at 30% 20%, rgb(15 28 31 / 0.5), transparent 60%), var(--mp-cobblestone);
     cursor: pointer;
   }
   .video-play {
@@ -917,7 +914,7 @@
     .lift:hover {
       transform: translateY(-3px);
       border-color: var(--line-strong);
-      box-shadow: var(--shadow), 0 18px 40px -24px rgb(24 24 27 / 0.35);
+      box-shadow: var(--shadow), 0 18px 40px -24px rgb(15 28 31 / 0.35);
     }
   }
   .pop {
@@ -1271,7 +1268,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
 .lp-phone-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.55rem 0.4rem 0.4rem; }
 .lp-phone-sub { color: var(--mp-smoke); }
 .lp-phone-start { padding: 0.35rem 0.75rem; border-radius: 999px; background: var(--mp-otan); color: var(--mp-cobblestone); font-family: var(--font-athletic); font-stretch: 68%; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; }
-.lp-play { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; flex-shrink: 0; border-radius: 50%; background: rgb(24 24 27 / 0.07); }
+.lp-play { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; flex-shrink: 0; border-radius: 50%; background: rgb(15 28 31 / 0.07); }
 .lp-week { display: flex; justify-content: space-between; padding: 0.6rem 0.75rem; border-radius: 20px; background: rgb(244 244 243 / 0.06); }
 .lp-week-day { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; font-size: 0.6rem; color: #a1a1aa; }
 .lp-streak { display: grid; place-items: center; width: 1.2rem; height: 1.2rem; border-radius: 50%; border: 1.5px solid rgb(244 244 243 / 0.3); }
@@ -1283,7 +1280,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
   width: 100%;
   border: 1px solid rgb(244 244 243 / 0.14);
   border-radius: 20px;
-  background: rgb(16 16 18 / 0.92);
+  background: rgb(15 28 31 / 0.92);
   padding: 1rem;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -1335,7 +1332,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
   width: 60%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(30 34 36 / 0.55), transparent 65%);
+  background: radial-gradient(circle, rgb(15 28 31 / 0.55), transparent 65%);
 }
 .lp-pains { display: grid; gap: 1px; margin-top: 2.5rem; overflow: hidden; border-radius: 20px; background: rgb(244 244 243 / 0.1); }
 @media (min-width: 768px) { .lp-pains { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -1382,7 +1379,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
 /* ---------- O EVOFIT em movimento (gravações reais) ---------- */
 .lp-reel {
   --aura-a: rgb(70 184 186 / 0.55);
-  --aura-b: rgb(30 34 36 / 0.5);
+  --aura-b: rgb(15 28 31 / 0.5);
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -1585,7 +1582,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
 /* Prévia da ficha (como o aluno verá) */
 .evo-workout-preview { overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
 .evo-workout-preview-head { padding: 1.35rem; background: var(--mp-cobblestone); color: var(--mp-cotton); }
-.evo-workout-preview-kicker { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; color: var(--mp-otan); }
+.evo-workout-preview-kicker { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mp-otan); }
 .evo-workout-preview-head h3 { margin-top: 0.5rem; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .evo-workout-preview-head > p:not(.evo-workout-preview-kicker) { margin-top: 0.55rem; max-width: 42rem; font-size: 0.875rem; line-height: 1.5; color: #a1a1aa; }
 .evo-workout-preview-summary { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
@@ -1621,7 +1618,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
   width: 90%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(30 34 36 / 0.6), transparent 65%);
+  background: radial-gradient(circle, rgb(15 28 31 / 0.6), transparent 65%);
 }
 .evo-student-kicker { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mp-otan); }
 .evo-student-today h2 { margin-top: 0.6rem; font-size: clamp(1.5rem, 6vw, 1.875rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.08; overflow-wrap: anywhere; }
@@ -1994,7 +1991,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
 
 /* Card de destaque do plano Vitalício (tela Plano). */
 .evo-plan-hero {
-  background: linear-gradient(135deg, #46b8ba, #2f7f81 55%, #1e2224);
+  background: linear-gradient(135deg, #46b8ba, #2f7f81 55%, #0f1c1f);
   color: #061718;
   box-shadow: 0 30px 80px -30px rgb(70 184 186 / 0.7);
 }

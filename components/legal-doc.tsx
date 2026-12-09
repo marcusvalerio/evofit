@@ -4,7 +4,7 @@ import { LEGAL } from "@/lib/legal"
 export function LegalDoc({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <article className="evo-legal mx-auto max-w-3xl">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">EVOFIT</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Documento legal</p>
       <h1 className="t-h1 mt-1">{title}</h1>
       <p className="mt-2 text-sm text-muted">
         Última atualização: {LEGAL.updated} · Versão {LEGAL.version}

@@ -9,20 +9,20 @@ export default function Privacidade() {
   return (
     <LegalDoc title="Política de Privacidade">
       <p>
-        Esta Política explica como o EVOFIT, de {LEGAL.owner} ({LEGAL.document}), trata dados pessoais, conforme a Lei Geral de Proteção de Dados (LGPD, Lei
+        Esta Política explica como o evofit, de {LEGAL.owner} ({LEGAL.document}), trata dados pessoais, conforme a Lei Geral de Proteção de Dados (LGPD, Lei
         13.709/2018). Leia também os <Link href="/termos" className="font-semibold text-accent underline">Termos de Uso</Link>.
       </p>
 
       <h2>1. Quem é quem</h2>
       <ul>
-        <li><b>Dados do personal</b> (conta, perfil, pagamento): o EVOFIT é o controlador.</li>
-        <li><b>Dados dos alunos</b> cadastrados pelo personal: o personal é o controlador e o EVOFIT é o operador, tratando os dados só para prestar o serviço.</li>
+        <li><b>Dados do personal</b> (conta, perfil, pagamento): o evofit é o controlador.</li>
+        <li><b>Dados dos alunos</b> cadastrados pelo personal: o personal é o controlador e o evofit é o operador, tratando os dados só para prestar o serviço.</li>
       </ul>
 
       <h2>2. Quais dados tratamos</h2>
       <ul>
         <li><b>Personal:</b> nome, e-mail, senha (guardada com criptografia, nunca em texto), perfil profissional (cidade, especialidades, WhatsApp e Instagram, se informados), plano e histórico de acesso (data e tipo de aparelho, sem endereço IP).</li>
-        <li><b>Pagamento:</b> processado pelo Stripe. O EVOFIT não recebe nem guarda o número do cartão.</li>
+        <li><b>Pagamento:</b> processado pelo Stripe. O evofit não recebe nem guarda o número do cartão.</li>
         <li><b>Alunos:</b> nome, objetivo, contato (se informado), fichas, treinos realizados, observações, mensalidade e avaliações físicas (peso, altura, dobras, circunferências e percentual de gordura), que são <b>dados de saúde</b>.</li>
         <li><b>Visitantes:</b> mensagens enviadas pelo formulário de contato do perfil público.</li>
       </ul>
@@ -48,7 +48,7 @@ export default function Privacidade() {
       <h2>5. Segurança</h2>
       <p>
         Usamos conexão criptografada (HTTPS), senhas com hash, isolamento dos dados de cada personal no banco (cada conta só enxerga os próprios dados) e o aluno vê
-        apenas o que é dele. A equipe do EVOFIT vê números agregados e dados da conta do personal, nunca treinos ou medidas dos alunos.
+        apenas o que é dele. A equipe do evofit vê números agregados e dados da conta do personal, nunca treinos ou medidas dos alunos.
       </p>
 
       <h2>6. Por quanto tempo guardamos</h2>
@@ -60,7 +60,7 @@ export default function Privacidade() {
       <h2>7. Seus direitos</h2>
       <p>
         Você pode pedir confirmação, acesso, correção, portabilidade, anonimização ou exclusão dos seus dados e revogar consentimentos, pelo e-mail {LEGAL.email}. A
-        exclusão também pode ser feita direto no app. Alunos devem falar primeiro com o seu personal, que é o responsável pelos dados deles; se precisar, o EVOFIT ajuda.
+        exclusão também pode ser feita direto no app. Alunos devem falar primeiro com o seu personal, que é o responsável pelos dados deles; se precisar, o evofit ajuda.
         Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
       </p>
 

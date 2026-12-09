@@ -119,7 +119,7 @@ export default function AdminPage() {
   if (status === "denied")
     return (
       <NotFoundState title="Área restrita" href="/studio" cta="Voltar ao Studio">
-        Esta página é só para a equipe do EVOFIT.
+        Esta página é só para a equipe do evofit.
       </NotFoundState>
     )
   if (status === "error" || !data)
@@ -150,7 +150,7 @@ function AdminView({ data, reload }: { data: Payload; reload: () => Promise<void
 
   return (
     <div className="evo-admin space-y-12">
-      <PageHeader eyebrow="Administração" title="Como está o EVOFIT" description="Números agregados da plataforma. Dados dos alunos nunca aparecem aqui." />
+      <PageHeader eyebrow="Administração" title="Como está o evofit" description="Números agregados da plataforma. Dados dos alunos nunca aparecem aqui." />
 
       <section id="visao-geral" aria-labelledby="ov-title" className="evo-admin-anchor">
         <h2 id="ov-title" className="t-eyebrow mb-3">

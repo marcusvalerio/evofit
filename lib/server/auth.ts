@@ -206,7 +206,7 @@ export async function login(input: { email: unknown; password: unknown }, db: Db
   const ok = await verifyPassword(input.password, u?.password_hash ?? DUMMY)
   if (!u || !ok) return null
   // conta suspensa: só avisa depois de a senha conferir (não revela quais contas existem)
-  if (u.disabled_at) throw new HttpError(403, "Conta suspensa. Fale com o suporte do EVOFIT.")
+  if (u.disabled_at) throw new HttpError(403, "Conta suspensa. Fale com o suporte do evofit.")
   const token = await db.tx(async (q) => {
     await q.query("update users set last_login_at = now() where id = $1", [u.id])
     return createSession(q, u.id, device)

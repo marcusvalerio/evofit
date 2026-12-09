@@ -85,7 +85,7 @@ export default function AvaliacaoAluno() {
 
       {!last ? (
         <EmptyState icon={Ruler} title="Comece pela primeira avaliação" action={<button type="button" className="btn btn-primary btn-sm" onClick={() => setForm({})}>Registrar avaliação</button>}>
-          Registre peso, dobras e circunferências. A partir da segunda avaliação, o EVOFIT mostra a evolução de cada medida.
+          Registre peso, dobras e circunferências. A partir da segunda avaliação, o evofit mostra a evolução de cada medida.
         </EmptyState>
       ) : (
         <>
