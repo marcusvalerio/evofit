@@ -5,6 +5,7 @@ import { useActiveStudent } from "@/lib/use-student"
 import { sessionsOf } from "@/lib/metrics"
 import { longestWeekStreak, medalDates, medalMissing, medalsOf } from "@/lib/medals"
 import { FlipMedal } from "@/components/medal"
+import { StudentPanel, ThreeMonths } from "@/components/student-panel"
 
 const medalDateFmt = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric" })
 const fmtMedalDate = (iso: string) => medalDateFmt.format(new Date(iso)).replace(/\./g, "").replace(/ de /g, " ")
@@ -83,6 +84,9 @@ export default function PerfilAlunoPage() {
           )
         })}
       </ul>
+
+      <ThreeMonths sessions={history} />
+      <StudentPanel />
 
       <WaterSettingsPanel studentId={student.id} />
 

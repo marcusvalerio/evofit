@@ -87,7 +87,7 @@ export default function HistoricoPage() {
             <h2 id="sessoes" className="t-h2">
               Sessões
             </h2>
-            <SessionList sessions={history} limit={30} />
+            <SessionList sessions={history} limit={30} hrefOf={(s) => `/aluno/historico/${s.id}`} />
           </section>
         </>
       )}

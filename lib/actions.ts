@@ -235,6 +235,11 @@ export function finishSession(d: DemoData, sessionId: string, note = "", checkin
   }
 }
 
+/** Nota do treino em andamento (as notas por exercício vivem aqui até concluir). */
+export function setSessionNote(d: DemoData, sessionId: string, note: string): DemoData {
+  return { ...d, sessions: d.sessions.map((s) => (s.id === sessionId && s.status === "em_andamento" ? { ...s, note: note.slice(0, 300) } : s)) }
+}
+
 export function discardSession(d: DemoData, sessionId: string): DemoData {
   return { ...d, sessions: d.sessions.filter((s) => !(s.id === sessionId && s.status === "em_andamento")) }
 }
