@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "evofit",
+  "main": "cloudflare/entry.mjs",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "kv_namespaces": [{ "binding": "ASSETS_KV", "id": "c058bce313d54a798250031458554898" }],
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "9176643de1b941918a5f0869e2d2c3a4" }],
+  "vars": {
+    "NEXT_PUBLIC_VAPID_PUBLIC_KEY": "BNYORc8UkrT7lvKsbDYy5jxu_FI-2M2bkcPbgSzXx-F9tFf5udhNZ66lkgfkZM8Sc-7puEX9OdDXxnLNVkKSZ3Y",
+    "SALES_WHATSAPP": "5521991458033",
+    "STRIPE_PORTAL_CONFIG": "bpc_1UeGy2RruvQzkrXEE94DAzHI",
+    "SITE_URL": "https://evofit.contatomarcusjr.workers.dev"
+  }
+}
