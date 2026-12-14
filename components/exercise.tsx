@@ -78,7 +78,7 @@ export function AnimatedExercise({ ex, className }: { ex: ExerciseView; classNam
         // eslint-disable-next-line @next/next/no-img-element -- GIF animado gerado pela rota /api/gif
         <img
           src={animUrl(ex.id, "webp")}
-          alt={`Animação EVOFIT: ${ex.name}, da posição inicial à final`}
+          alt={`Animação evofit: ${ex.name}, da posição inicial à final`}
           width={480}
           height={380}
           className={cx("absolute inset-0 size-full transition-opacity duration-500", state === "ok" ? "opacity-100" : "opacity-0")}
@@ -112,7 +112,7 @@ export function GifActions({ ex, compact }: { ex: ExerciseView; compact?: boolea
     try {
       const res = await fetch(animUrl(ex.id, "gif"))
       const file = res.ok ? new File([await res.blob()], `evofit-${ex.id.toLowerCase()}.gif`, { type: "image/gif" }) : null
-      const data: ShareData = file && navigator.canShare?.({ files: [file] }) ? { files: [file], title: ex.name, text: `${ex.name} — Biblioteca EVOFIT` } : { title: ex.name, text: `${ex.name} — Biblioteca EVOFIT`, url: pageUrl() }
+      const data: ShareData = file && navigator.canShare?.({ files: [file] }) ? { files: [file], title: ex.name, text: `${ex.name} — Biblioteca evofit` } : { title: ex.name, text: `${ex.name} — Biblioteca evofit`, url: pageUrl() }
       await navigator.share(data)
     } catch (e) {
       if ((e as Error)?.name !== "AbortError") await copy()

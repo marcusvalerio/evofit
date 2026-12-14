@@ -26,6 +26,7 @@ const D: Record<string, string> = {
   Plus: "<path d=\"M12 5v14M5 12h14\"/>",
   MoreVertical: "<circle cx=\"12\" cy=\"5\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"19\" r=\"1.3\" fill=\"currentColor\"/>",
   Check: "<path d=\"m5 12.5 4.5 4.5L19 7.5\"/>",
+  Delete: "<path d=\"M9 5.5h10.5v13H9L3.5 12Z\"/><path d=\"m12 9.5 5 5M17 9.5l-5 5\"/>",
   MoreHorizontal: "<circle cx=\"5\" cy=\"12\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"19\" cy=\"12\" r=\"1.2\" fill=\"currentColor\"/>",
   Undo2: "<path d=\"M9 4.5 4.5 9 9 13.5M4.5 9h10a5 5 0 0 1 0 10H11\"/>",
   RotateCcw: "<path d=\"M4.5 4.5v5h5M5.2 9.5A8 8 0 1 1 4 13\"/>",
@@ -155,6 +156,7 @@ export type EvoIcon = ReturnType<typeof make>
 export type LucideIcon = EvoIcon
 
 export const ArrowLeft = make("ArrowLeft"), ArrowRight = make("ArrowRight"), ArrowUp = make("ArrowUp"), ArrowDown = make("ArrowDown"), ChevronLeft = make("ChevronLeft"), ChevronRight = make("ChevronRight")
+export const Delete = make("Delete")
 export const ChevronDown = make("ChevronDown"), X = make("X"), Plus = make("Plus"), Check = make("Check"), MoreHorizontal = make("MoreHorizontal"), MoreVertical = make("MoreVertical"), Undo2 = make("Undo2")
 export const RotateCcw = make("RotateCcw"), RefreshCw = make("RefreshCw"), History = make("History"), ExternalLink = make("ExternalLink"), Link2 = make("Link2"), Unlink = make("Unlink")
 export const LogIn = make("LogIn"), LogOut = make("LogOut"), Download = make("Download"), Share2 = make("Share2"), Copy = make("Copy"), Dumbbell = make("Dumbbell")

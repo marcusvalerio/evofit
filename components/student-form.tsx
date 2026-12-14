@@ -72,7 +72,7 @@ function StudentForm({ onClose, student, onCreated, onLink }: { onClose: () => v
       <form id="student-form" onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
         {onLink && (
           <button type="button" className="btn btn-outline sm:col-span-2" onClick={onLink}>
-            <Link2 size={18} aria-hidden /> Aluno já usa o EVOFIT? Vincular por e-mail ou código
+            <Link2 size={18} aria-hidden /> Aluno já usa o evofit? Vincular por e-mail ou código
           </button>
         )}
         <Field label="Nome" error={show.name} className="sm:col-span-2">

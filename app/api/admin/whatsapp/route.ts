@@ -13,6 +13,6 @@ export const GET = handle(async () => {
 export const POST = handle(async (req) => {
   assertSameOrigin(req)
   assertAdmin(await currentAccount())
-  const status = await notifyAdmin("✅ *EVOFIT* · Teste do robô de WhatsApp. Está funcionando!", "teste")
+  const status = await notifyAdmin("✅ *evofit* · Teste do robô de WhatsApp. Está funcionando!", "teste")
   return json({ status })
 })

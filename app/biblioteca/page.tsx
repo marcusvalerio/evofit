@@ -13,7 +13,7 @@ export default function BibliotecaPage() {
   return (
     <div className="fade-in">
       <section className="mb-8 max-w-3xl">
-        <p className="t-eyebrow">Biblioteca EVOFIT</p>
+        <p className="t-eyebrow">Biblioteca de exercícios</p>
         <h1 className="t-display mt-2">
           Veja como se faz. <span className="text-accent">Em movimento.</span>
         </h1>
@@ -61,7 +61,7 @@ export default function BibliotecaPage() {
         <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer" className="underline hover:text-fg">
           free-exercise-db
         </a>{" "}
-        (domínio público), traduzidas e animadas pelo EVOFIT. As demonstrações são referência e não substituem a orientação de um profissional.
+        (domínio público), traduzidas e animadas pelo evofit. As demonstrações são referência e não substituem a orientação de um profissional.
       </p>
     </div>
   )

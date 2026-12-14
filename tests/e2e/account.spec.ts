@@ -187,7 +187,7 @@ test.describe("conta real", () => {
     const v = await ctx.newPage()
     await v.goto(`/personais?q=${encodeURIComponent(name)}`)
     const card = v.getByRole("link", { name: new RegExp(name) })
-    await expect(card).toContainText("Profissional cadastrado no EVOFIT")
+    await expect(card).toContainText("Profissional cadastrado no evofit")
     await card.click()
     await v.getByLabel("Seu nome").fill("Visitante Real")
     await v.getByLabel("Como prefere ser contatado").fill("visitante@exemplo.com")
@@ -241,7 +241,7 @@ test.describe("administração", () => {
 
     // admin
     await page.getByRole("link", { name: "Administração" }).filter({ visible: true }).first().click()
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Como está o EVOFIT")
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Como está o evofit")
     await page.getByLabel("Buscar personal").fill(email)
     const row = page.locator(".evo-admin-row").filter({ hasText: email })
     await expect(row).toHaveCount(1)

@@ -84,7 +84,7 @@ function ProfileForm({ profile }: { profile: TrainerProfile }) {
               <h2 id="pix-title" className="t-h2">
                 Recebimento
               </h2>
-              <p className="mt-1 text-sm text-muted">Vai no lembrete de mensalidade que você envia pelo WhatsApp. Não aparece no seu perfil público. O EVOFIT não recebe nem repassa pagamentos.</p>
+              <p className="mt-1 text-sm text-muted">Vai no lembrete de mensalidade que você envia pelo WhatsApp. Não aparece no seu perfil público. O evofit não recebe nem repassa pagamentos.</p>
             </div>
             <Field label="Chave Pix (opcional)" error={show.pixKey} hint="CPF, e-mail, telefone ou chave aleatória.">
               {(p) => <input {...p} className="input" value={v.pixKey} maxLength={140} autoComplete="off" onChange={(e) => set("pixKey", e.target.value)} />}

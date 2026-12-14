@@ -10,11 +10,11 @@ export default function Termos() {
   return (
     <LegalDoc title="Termos de Uso">
       <p>
-        Estes Termos regem o uso do EVOFIT, plataforma oferecida por {LEGAL.owner} ({LEGAL.document}), com sede em {LEGAL.city} (“EVOFIT”, “nós”). Ao criar uma conta, você
+        Estes Termos regem o uso do evofit, plataforma oferecida por {LEGAL.owner} ({LEGAL.document}), com sede em {LEGAL.city} (“evofit”, “nós”). Ao criar uma conta, você
         (“Personal”) concorda com estes Termos e com a <Link href="/privacidade" className="font-semibold text-accent underline">Política de Privacidade</Link>.
       </p>
 
-      <h2>1. O que é o EVOFIT</h2>
+      <h2>1. O que é o evofit</h2>
       <p>
         Um software online (SaaS) para personal trainers organizarem alunos, fichas de treino, avaliações físicas, frequência e mensalidades, com um aplicativo web gratuito
         para os alunos acompanharem e registrarem os treinos.
@@ -29,16 +29,16 @@ export default function Termos() {
 
       <h2>3. Responsabilidade profissional</h2>
       <p>
-        O EVOFIT é uma ferramenta de apoio. A prescrição de exercícios, as avaliações e qualquer orientação aos alunos são de responsabilidade exclusiva do Personal, que
+        O evofit é uma ferramenta de apoio. A prescrição de exercícios, as avaliações e qualquer orientação aos alunos são de responsabilidade exclusiva do Personal, que
         deve estar habilitado para exercer a profissão. As demonstrações da biblioteca de exercícios são referências gerais e não substituem a orientação profissional.
         Os cálculos de composição corporal são estimativas baseadas em fórmulas reconhecidas e nos dados informados.
       </p>
 
       <h2>4. Dados dos alunos</h2>
       <p>
-        Em relação aos dados dos seus alunos, você é o <b>controlador</b> e o EVOFIT é o <b>operador</b>, nos termos da LGPD (Lei 13.709/2018). Você declara que só
+        Em relação aos dados dos seus alunos, você é o <b>controlador</b> e o evofit é o <b>operador</b>, nos termos da LGPD (Lei 13.709/2018). Você declara que só
         cadastrará alunos com o consentimento deles (ou outra base legal válida), principalmente para dados de saúde, como medidas e percentual de gordura, e que
-        atenderá aos pedidos dos seus alunos sobre os dados deles. O EVOFIT trata esses dados apenas para prestar o serviço, conforme a Política de Privacidade.
+        atenderá aos pedidos dos seus alunos sobre os dados deles. O evofit trata esses dados apenas para prestar o serviço, conforme a Política de Privacidade.
       </p>
 
       <h2>5. Planos, teste grátis e pagamento</h2>
@@ -54,7 +54,7 @@ export default function Termos() {
           pelo e-mail {LEGAL.email}.
         </li>
         <li>
-          Planos de pagamento único (como o Vitalício de lançamento) dão acesso enquanto o EVOFIT estiver em operação, sem mensalidade. Se o serviço for encerrado,
+          Planos de pagamento único (como o Vitalício de lançamento) dão acesso enquanto o evofit estiver em operação, sem mensalidade. Se o serviço for encerrado,
           avisaremos com pelo menos 90 dias de antecedência e você poderá exportar seus dados.
         </li>
         <li>Os preços podem mudar para novas contratações. Mudanças para quem já assina são avisadas com pelo menos 30 dias de antecedência.</li>
@@ -62,14 +62,14 @@ export default function Termos() {
 
       <h2>6. Uso permitido</h2>
       <p>
-        Não é permitido usar o EVOFIT para atividades ilegais, enviar conteúdo ofensivo ou de terceiros sem autorização, tentar acessar dados de outras contas, sobrecarregar
+        Não é permitido usar o evofit para atividades ilegais, enviar conteúdo ofensivo ou de terceiros sem autorização, tentar acessar dados de outras contas, sobrecarregar
         ou copiar a plataforma. Vídeos e textos que você cadastrar continuam seus; você nos autoriza a exibi-los aos seus alunos dentro do serviço.
       </p>
 
       <h2>7. Disponibilidade e responsabilidade</h2>
       <p>
-        Trabalhamos para manter o EVOFIT disponível e seguro, com cópias de segurança do banco de dados, mas podem ocorrer interrupções para manutenção ou por falhas de
-        terceiros. Na máxima extensão permitida pela lei, a responsabilidade do EVOFIT fica limitada ao valor pago pelo Personal nos 12 meses anteriores ao fato.
+        Trabalhamos para manter o evofit disponível e seguro, com cópias de segurança do banco de dados, mas podem ocorrer interrupções para manutenção ou por falhas de
+        terceiros. Na máxima extensão permitida pela lei, a responsabilidade do evofit fica limitada ao valor pago pelo Personal nos 12 meses anteriores ao fato.
       </p>
 
       <h2>8. Encerramento da conta</h2>

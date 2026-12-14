@@ -1,15 +1,14 @@
 "use client"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Check, ChevronRight, Clock, Dumbbell, Pencil, Play, Plus } from "@/components/icons"
+import { Check, Clock, Dumbbell, Pencil, Play, Plus } from "@/components/icons"
 import { update, useDemoState } from "@/lib/store"
 import { LinkRequests } from "@/components/link-ui"
 import { startSession, uid } from "@/lib/actions"
 import { useActiveStudent } from "@/lib/use-student"
 import { inProgressSession, sessionProgress, sessionsOf, weekCount, weeklySeries } from "@/lib/metrics"
 import { isSameDay, relativeDays } from "@/lib/date"
-import { medalsOf, weekDays } from "@/lib/medals"
-import { HexMedal } from "@/components/medal"
+import { weekDays } from "@/lib/medals"
 import { StudentChoices } from "@/components/student-shell"
 import { cx, EmptyState, Progress } from "@/components/ui"
 import { useToast } from "@/components/providers"
@@ -82,7 +81,6 @@ export default function AlunoHome() {
 
   // Semana de segunda a domingo: medalha pequena nos dias com treino concluído.
   const days = weekDays(history, now)
-  const medalLevel = [...medalsOf(d, student.id, now)].reverse().find((m) => m.earned)?.level ?? "bronze"
   const recapMonth = seen === undefined ? null : shouldShowRecapCard(d, student.id, now, seen)
   const others = workouts.filter((w) => w.id !== next?.workout.id)
 
@@ -99,33 +97,27 @@ export default function AlunoHome() {
       <LinkRequests />
       <h1 className="t-h1">Bora treinar, {student.name.split(" ")[0]}</h1>
 
-      <section className="evo-week mt-4" aria-label={`Meta da semana: ${wk} de ${student.weeklyTarget} treinos`}>
-        <ol className="evo-week-days">
+      <section className="evo-week2" aria-label={`Meta da semana: ${wk} de ${student.weeklyTarget} treinos`}>
+        <ol>
           {days.map(({ day, done, today }) => (
             <li key={day.toISOString()} className={cx(done && "is-done", today && "is-today")}>
-              <span className="evo-week-dot">
-                {done ? (
-                  <>
-                    <HexMedal level={medalLevel} size={30} />
-                    <span className="evo-week-check" aria-hidden>
-                      <Check size={10} strokeWidth={3} />
-                    </span>
-                  </>
-                ) : (
-                  <span className="evo-week-hex" aria-hidden />
-                )}
+              <span aria-hidden>{dayName(day.toISOString()).slice(0, 3)}</span>
+              <span className="evo-hex">{done && <Check size={14} strokeWidth={2.5} aria-hidden />}</span>
+              <span className="sr-only">
+                {new Intl.DateTimeFormat("pt-BR", { weekday: "long" }).format(day)}
+                {today ? ", hoje" : ""}: {done ? "treinou" : "sem treino"}
               </span>
-              <span className="evo-week-label">{dayName(day.toISOString()).slice(0, 3)}</span>
-              <span className="sr-only">{done ? "treinou" : "sem treino"}</span>
             </li>
           ))}
         </ol>
-        <p className="evo-week-goal">
-          <b className="tabular">
-            {wk}/{student.weeklyTarget}
-          </b>
-          <span>{wk >= student.weeklyTarget ? "meta batida" : "na semana"}</span>
-          {streak > 0 && <span className="evo-week-streak">{streak} sem. seguidas</span>}
+        <p className="evo-week2-foot" aria-hidden>
+          <span>
+            <b className="tabular">
+              {wk}/{student.weeklyTarget}
+            </b>{" "}
+            {wk >= student.weeklyTarget ? "meta batida" : "na semana"}
+          </span>
+          {streak > 0 && <span className="is-streak">{streak} sem. seguidas</span>}
         </p>
       </section>
 
@@ -184,29 +176,48 @@ export default function AlunoHome() {
         </div>
       ) : (
         others.length > 0 && (
-          <>
-            <h2 className="t-section mb-2 mt-6">Outros treinos</h2>
-            <ul className="evo-plan">
-              {others.map((w) => {
+          <section aria-labelledby="outros-treinos">
+            <h2 id="outros-treinos" className="t-section mb-2 mt-6">
+              Outros treinos
+            </h2>
+            <ul className="grid gap-3">
+              {others.map((w, i) => {
                 const last = [...history].reverse().find((s) => s.workoutId === w.id)
                 const doneToday = last && isSameDay(new Date(last.startedAt), now)
+                // O primeiro da fila (o que está há mais tempo sem ser feito) é o próximo depois do de hoje.
+                const isNext = i === 0 && !live
+                const names = w.items.map((it) => getExercise(d, it.exerciseId)?.name ?? "Exercício")
                 return (
-                  <li key={w.id}>
-                    <Link href={`/aluno/treino/${w.id}`} className="evo-plan-row">
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-semibold">{w.name}</span>
-                        <span className="block truncate text-sm text-muted">
-                          {doneToday ? "Feito hoje · " : last ? `${relativeDays(last.startedAt, now)} · ` : ""}
-                          {w.items.map((i) => getExercise(d, i.exerciseId)?.name ?? "Exercício").slice(0, 3).join(", ")}
+                  <li key={w.id} className={cx("evo-wcard", isNext && "is-next")}>
+                    <div className="flex items-center justify-between gap-3">
+                      <h3>
+                        <Link href={`/aluno/treino/${w.id}`} className="hover:underline">
+                          {w.name}
+                        </Link>
+                      </h3>
+                      {isNext ? (
+                        <span className="evo-tag is-accent">
+                          <span>
+                            <i aria-hidden />
+                            Próximo
+                          </span>
                         </span>
-                      </span>
-                      <ChevronRight size={18} aria-hidden className="shrink-0 text-muted" />
-                    </Link>
+                      ) : (
+                        (doneToday || last) && <span className="text-[13px] text-muted">{doneToday ? "feito hoje" : relativeDays(last!.startedAt, now)}</span>
+                      )}
+                    </div>
+                    <p>
+                      {names.slice(0, 5).join(", ")}
+                      {names.length > 5 ? "…" : ""}
+                    </p>
+                    <button type="button" className="evo-wcard-go" onClick={() => start(w.id)} disabled={w.items.length === 0 || !!live}>
+                      Começar treino
+                    </button>
                   </li>
                 )
               })}
             </ul>
-          </>
+          </section>
         )
       )}
       {solo && workouts.length > 0 && (

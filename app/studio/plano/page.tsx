@@ -114,7 +114,7 @@ function Plano() {
             {status.lifetime
               ? "Plano Vitalício: acesso para sempre, sem mensalidade."
               : status.source === "manual" && status.currentPeriodEnd && Date.parse(status.currentPeriodEnd) > 0
-                ? `Acesso liberado pela equipe EVOFIT até ${dmy(status.currentPeriodEnd)}.`
+                ? `Acesso liberado pela equipe evofit até ${dmy(status.currentPeriodEnd)}.`
               : current && status.status === "active"
                 ? `Plano ${current.name} ativo${status.currentPeriodEnd ? ` · próxima cobrança em ${dmy(status.currentPeriodEnd)}` : ""}.`
                 : current && status.status === "past_due"
@@ -139,18 +139,18 @@ function Plano() {
 
       {!status?.lifetime && (
         <section aria-label="Vitalício" className="evo-plan-hero mb-5 rounded-3xl p-6 sm:p-8">
-          <p className="text-xs font-bold uppercase tracking-[0.14em]">★ Vitalício · oferta de lançamento</p>
+          <p className="text-xs font-bold uppercase tracking-[0.14em]">Vitalício · oferta de lançamento</p>
           <p className="mt-2 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">{brl(vit.amount)}</p>
           <p className="mt-2 max-w-xl">
-            Pague <strong>uma única vez</strong> e use o EVOFIT <strong>para sempre</strong>. Sem mensalidade, alunos ilimitados.
+            Pague <strong>uma única vez</strong> e use o evofit <strong>para sempre</strong>. Sem mensalidade, alunos ilimitados.
           </p>
-          <button type="button" className="btn mt-5 bg-[#061718] text-white hover:opacity-90" onClick={lifetime} disabled={busy !== null}>
+          <button type="button" className="btn mt-5 bg-[#0F1C1F] text-[#F3F3F1] hover:opacity-90" onClick={lifetime} disabled={busy !== null}>
             {busy === "vitalicio" ? "Abrindo…" : "Quero o Vitalício (Pix)"}
           </button>
           <p className="mt-2 text-xs opacity-80">
             {pixDone
               ? "Pedido registrado! Combine o Pix com a equipe pelo WhatsApp. Assim que o pagamento for confirmado, seu acesso vitalício é liberado."
-              : "Pagamento por Pix direto com a equipe EVOFIT, pelo WhatsApp. Vagas limitadas."}
+              : "Pagamento por Pix direto com a equipe evofit, pelo WhatsApp. Vagas limitadas."}
           </p>
         </section>
       )}

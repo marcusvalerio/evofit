@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ex = catalogExercise(decodeURIComponent((await params).id))
   if (!ex) return { title: "Exercício não encontrado" }
   return {
-    title: `${ex.name} — Biblioteca EVOFIT`,
+    title: `${ex.name} — Biblioteca evofit`,
     description: `Como fazer ${ex.name.toLowerCase()}: GIF animado, músculos trabalhados (${ex.primary.join(", ")}) e passo a passo em português.`,
   }
 }
@@ -62,7 +62,7 @@ export default async function ExercicioPublico({ params }: Props) {
           </p>
           <Link href="/studio/exercicios" className="card lift group flex items-center gap-3 p-4">
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold">É personal? Use no EVOFIT Studio</span>
+              <span className="block font-semibold">É personal? Use no evofit Studio</span>
               <span className="block text-sm text-muted">Monte fichas com este exercício e adicione seu próprio vídeo e dica.</span>
             </span>
             <ArrowRight size={18} aria-hidden className="shrink-0 text-accent transition-transform group-hover:translate-x-1" />

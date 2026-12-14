@@ -3,7 +3,7 @@ import sharp from "sharp"
 import { ANIM_SIZE, animFileName, canAnimate, renderExerciseAnimation } from "@/lib/gif"
 import { animUrl } from "@/lib/catalog"
 
-describe("GIF da Biblioteca EVOFIT", () => {
+describe("GIF da Biblioteca evofit", () => {
   it("gera GIF animado com a marca, em loop, com pausa no início e no fim", async () => {
     const buf = await renderExerciseAnimation("Barbell_Squat", "gif")
     expect(buf).not.toBeNull()
@@ -34,8 +34,8 @@ describe("GIF da Biblioteca EVOFIT", () => {
 
   it("nomes de arquivo e URLs", () => {
     expect(animFileName("Barbell_Squat", "gif")).toBe("evofit-agachamento-com-barra.gif")
-    expect(animUrl("Barbell_Squat")).toBe("/api/gif/Barbell_Squat?v=3")
-    expect(animUrl("Barbell_Squat", "webp")).toBe("/api/gif/Barbell_Squat?v=3&f=webp")
-    expect(animUrl("Barbell_Squat", "gif", true)).toBe("/api/gif/Barbell_Squat?v=3&download")
+    expect(animUrl("Barbell_Squat")).toBe("/api/gif/Barbell_Squat?v=4")
+    expect(animUrl("Barbell_Squat", "webp")).toBe("/api/gif/Barbell_Squat?v=4&f=webp")
+    expect(animUrl("Barbell_Squat", "gif", true)).toBe("/api/gif/Barbell_Squat?v=4&download")
   })
 })

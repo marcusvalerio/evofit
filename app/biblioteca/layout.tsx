@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { PublicShell } from "@/components/public-shell"
 
 export const metadata: Metadata = {
-  title: "Biblioteca EVOFIT de exercícios",
+  title: "Biblioteca evofit de exercícios",
   description: "Centenas de exercícios com GIF animado, músculos trabalhados e passo a passo em português. Baixe ou compartilhe com seus alunos.",
 }
 

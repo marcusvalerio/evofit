@@ -30,7 +30,7 @@ export default function Caixa() {
     <div className="fade-in">
       <PageHeader
         title="Mensalidades"
-        description="Controle do que você recebeu. O EVOFIT não cobra nem movimenta dinheiro: você marca o que entrou e envia lembretes pelo WhatsApp."
+        description="Controle do que você recebeu. O evofit não cobra nem movimenta dinheiro: você marca o que entrou e envia lembretes pelo WhatsApp."
         actions={
           <div className="flex items-center gap-1 rounded-full border border-line bg-surface p-1">
             <button type="button" className="btn btn-ghost btn-icon btn-sm btn-pill" aria-label="Mês anterior" onClick={() => setMonth(shift(month, -1))}>

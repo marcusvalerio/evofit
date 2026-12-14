@@ -142,7 +142,7 @@ export function RecentLogins({ logins }: { logins: LoginEvent[] }) {
       <h2 id="log-title" className="t-h2 flex items-center gap-2">
         <Activity size={18} aria-hidden /> Acessos recentes
       </h2>
-      <p className="text-sm text-muted">Cada login no EVOFIT. Do aluno aparece só o usuário, nunca dados de treino.</p>
+      <p className="text-sm text-muted">Cada login no evofit. Do aluno aparece só o usuário, nunca dados de treino.</p>
       {logins.length === 0 ? (
         <p className="mt-4 text-sm text-muted">Nenhum acesso registrado ainda.</p>
       ) : (
@@ -384,7 +384,7 @@ export function AdminTeam({ admins, me, reload }: { admins: AdminMember[]; me: s
       <h2 id="team-title" className="t-h2 flex items-center gap-2">
         <ShieldCheck size={18} aria-hidden /> Equipe do admin
       </h2>
-      <p className="text-sm text-muted">Quem pode ver este painel e liberar acessos. A pessoa precisa ter conta de personal no EVOFIT.</p>
+      <p className="text-sm text-muted">Quem pode ver este painel e liberar acessos. A pessoa precisa ter conta de personal no evofit.</p>
       <ul className="mt-3 divide-y divide-line">
         {admins.map((m) => (
           <li key={m.email} className="flex items-center justify-between gap-3 py-2 text-sm">
@@ -575,7 +575,7 @@ export function WhatsAppBot() {
 }
 
 type LeadRow = { number: string; name: string; stage: string; messages: number; lastText: string; lastInAt: string | null; paused: boolean }
-const STAGE_LABEL: Record<string, string> = { novo: "Novo", conhecendo: "Conhecendo", planos: "Viu os planos", teste: "Foi testar", vitalicio: "Quer Vitalício 🔥", humano: "Pediu atendimento" }
+const STAGE_LABEL: Record<string, string> = { novo: "Novo", conhecendo: "Conhecendo", planos: "Viu os planos", teste: "Foi testar", vitalicio: "Quer Vitalício", humano: "Pediu atendimento" }
 
 /** Conversas do vendedor automático do WhatsApp. */
 export function SalesLeads() {
@@ -667,7 +667,7 @@ export function ErrorsPanel() {
       {!errs ? (
         <div className="skeleton mt-3 h-16" role="status" aria-label="Carregando" />
       ) : errs.length === 0 ? (
-        <p className="mt-3 text-sm text-primary">Nenhum erro registrado. 🎉</p>
+        <p className="mt-3 text-sm text-primary">Nenhum erro registrado.</p>
       ) : (
         <ul className="mt-3 grid max-h-96 gap-2 overflow-y-auto">
           {errs.map((e) => (

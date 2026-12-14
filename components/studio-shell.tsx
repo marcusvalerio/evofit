@@ -91,7 +91,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
             {data && <Avatar name={data.profile.name} accent={data.profile.accent} src={data.profile.photo} size="sm" />}
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{data?.profile.name ?? "…"}</p>
-              <p className="text-xs text-muted">{mode === "account" ? "Conta EVOFIT" : "Conta demonstrativa"}</p>
+              <p className="text-xs text-muted">{mode === "account" ? "Conta evofit" : "Conta demonstrativa"}</p>
             </div>
             <ThemeToggle />
           </div>

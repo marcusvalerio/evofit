@@ -3,7 +3,7 @@ const nextConfig = {
   poweredByHeader: false,
   // A rota que gera os GIFs lê as imagens do catálogo e as fontes direto do disco.
   outputFileTracingIncludes: {
-    "/api/gif/[id]": ["./public/exercises/img/**", "./node_modules/geist/dist/fonts/geist-sans/Geist-{Bold,SemiBold,BlackItalic}.ttf"],
+    "/api/gif/[id]": ["./public/exercises/img/**", "./lib/fonts/*.ttf"],
   },
   // A página inicial é a landing estática (public/landing).
   async rewrites() {

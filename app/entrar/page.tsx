@@ -35,7 +35,7 @@ export default function EntrarPage() {
 
   return (
     <AuthCard
-      eyebrow="Sua conta EVOFIT"
+      eyebrow="Sua conta"
       title="Entrar"
       footer={
         <>
@@ -100,12 +100,12 @@ function ForgotPassword({ initial }: { initial: string }) {
           </p>
         ) : state === "manual" ? (
           <p role="status">
-            A recuperação por e-mail ainda não está ativa. Fale com o suporte do EVOFIT
+            A recuperação por e-mail ainda não está ativa. Fale com o suporte do evofit
             {SUPPORT ? (
               <>
                 {" "}
                 em{" "}
-                <a className="font-semibold text-accent hover:underline" href={`mailto:${SUPPORT}?subject=${encodeURIComponent("Nova senha do EVOFIT")}`}>
+                <a className="font-semibold text-accent hover:underline" href={`mailto:${SUPPORT}?subject=${encodeURIComponent("Nova senha do evofit")}`}>
                   {SUPPORT}
                 </a>
               </>
