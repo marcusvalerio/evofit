@@ -1,4 +1,4 @@
-import { Pool } from "pg"
+import { Client, Pool } from "pg"
 
 /**
  * Acesso ao Postgres (Neon em produção). O servidor usa DATABASE_URL; sem ela, o app fica só no modo
@@ -23,7 +23,31 @@ export function dbConfigured() {
   return !!injected || !!process.env.DATABASE_URL
 }
 
+/** Na Cloudflare Workers uma conexão não pode ser reaproveitada entre requisições (trava). */
+const onWorkers = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers"
+
+function clientDb(): Db {
+  return {
+    async tx(fn) {
+      const c = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 8_000 })
+      await c.connect()
+      try {
+        await c.query("begin")
+        const out = await fn(c as unknown as Queryable)
+        await c.query("commit")
+        return out
+      } catch (e) {
+        await c.query("rollback").catch(() => {})
+        throw e
+      } finally {
+        await c.end().catch(() => {})
+      }
+    },
+  }
+}
+
 function pgDb(): Db {
+  if (onWorkers) return clientDb()
   if (!pool) {
     pool = new Pool({
       connectionString: process.env.DATABASE_URL,
