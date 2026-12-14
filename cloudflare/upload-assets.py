@@ -14,13 +14,20 @@ for d, _, fs in os.walk(root):
         p = os.path.join(d, f)
         files.append(('/' + os.path.relpath(p, root).replace(os.sep, '/'), p))
 files.sort()
-packs, cur, size, manifest = [], [], 0, {}
+# Pacotes separados por pasta de topo: arquivo novo numa pasta não regrava os pacotes das outras.
+# As animações (/anim) vão em pacotes maiores, de ~4 MB, para gastar menos gravações.
+packs, manifest, groups = [], {}, {}
 for rel, p in files:
-    n = os.path.getsize(p)
-    if cur and size + n > 1_000_000:
-        packs.append(cur); cur, size = [], 0
-    cur.append((rel, p)); size += n
-if cur: packs.append(cur)
+    groups.setdefault(rel.split('/')[1] if rel.count('/') > 1 else '', []).append((rel, p))
+for top, items in sorted(groups.items()):
+    limit = 4_000_000 if top == 'anim' else 1_000_000
+    cur, size = [], 0
+    for rel, p in items:
+        n = os.path.getsize(p)
+        if cur and size + n > limit:
+            packs.append(cur); cur, size = [], 0
+        cur.append((rel, p)); size += n
+    if cur: packs.append(cur)
 blobs = {}
 for files_in in packs:
     data, off, entries = bytearray(), 0, []

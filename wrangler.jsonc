@@ -6,6 +6,9 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "workers_dev": true,
   "observability": { "enabled": true, "head_sampling_rate": 1 },
+  // Agendamentos (antes no vercel.json), num gatilho só (o plano grátis tem 5 por conta):
+  // 13h UTC resumo diário; 12h, 14h, 17h, 19h e 22h UTC lembrete de água.
+  "triggers": { "crons": ["0 12,13,14,17,19,22 * * *"] },
   "kv_namespaces": [{ "binding": "ASSETS_KV", "id": "c058bce313d54a798250031458554898" }],
   "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "9176643de1b941918a5f0869e2d2c3a4" }],
   "vars": {
