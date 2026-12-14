@@ -4,6 +4,15 @@ import { postJson } from "./account-client"
 import { useDemoState } from "./store"
 import { DEFAULT_HOURS, type ChatHours } from "./chat-hours"
 
+/** Chave VAPID (base64url) em bytes, e o caminho inverso para comparar com a de uma inscrição. */
+function keyBytes(key: string) {
+  const raw = atob(key.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (key.length % 4)) % 4))
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0))
+}
+function b64url(buf: ArrayBuffer) {
+  return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+}
+
 export interface ChatMsg {
   id: string
   sender: "trainer" | "student"
@@ -222,14 +231,26 @@ export function usePush() {
   const [on, setOn] = useState(false)
   useEffect(() => {
     if (!available) return
-    void navigator.serviceWorker.ready.then((r) => r.pushManager.getSubscription()).then((s) => setOn(!!s))
-  }, [available])
+    void navigator.serviceWorker.ready.then(async (reg) => {
+      const s = await reg.pushManager.getSubscription()
+      // Inscrição feita com uma chave antiga (o servidor trocou de chave): refaz em silêncio com a atual.
+      const old = s?.options.applicationServerKey
+      if (s && old && key && Notification.permission === "granted" && b64url(old) !== key.replace(/=+$/, "")) {
+        await postJson("/api/push", { endpoint: s.endpoint }, "DELETE").catch(() => null)
+        await s.unsubscribe().catch(() => {})
+        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) }).catch(() => null)
+        const r = sub ? await postJson("/api/push", { subscription: sub.toJSON() }).catch(() => null) : null
+        setOn(!!r?.ok)
+        return
+      }
+      setOn(!!s)
+    })
+  }, [available, key])
   const enable = useCallback(async () => {
     if (!available || !key) return false
     if ((await Notification.requestPermission()) !== "granted") return false
     const reg = await navigator.serviceWorker.ready
-    const raw = atob(key.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (key.length % 4)) % 4))
-    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, (c) => c.charCodeAt(0)) })
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) })
     const r = await postJson("/api/push", { subscription: sub.toJSON() }).catch(() => null)
     setOn(!!r?.ok)
     return !!r?.ok
