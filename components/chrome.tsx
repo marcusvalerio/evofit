@@ -19,7 +19,7 @@ export function BrandMark({ size = 26, className }: { size?: number; className?:
 
 export function Brand({ className, suffix, href = "/" }: { className?: string; suffix?: string; href?: string }) {
   return (
-    <Link href={href} className={cx("inline-flex min-h-11 items-center gap-2 rounded-md", className)} aria-label="EVOFIT — início">
+    <Link href={href} className={cx("inline-flex min-h-11 items-center gap-2 rounded-md", className)} aria-label="evofit — início">
       <BrandMark />
       <svg viewBox={WORDMARK.viewBox} className="h-[1.05rem] w-auto text-fg" aria-hidden>
         <path fill="currentColor" d={WORDMARK.d} />

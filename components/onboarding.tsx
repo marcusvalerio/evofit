@@ -56,7 +56,7 @@ export function Onboarding() {
       <div className="flex items-center gap-3">
         <BrandMark size={36} />
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Boas-vindas ao EVOFIT</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Boas-vindas</p>
           <h1 className="t-h1">Vamos deixar tudo pronto</h1>
         </div>
       </div>
@@ -89,7 +89,7 @@ export function Onboarding() {
             <Field label="UF" error={pErr.state}>
               {(f) => <input {...f} className="input uppercase" value={p.state} maxLength={2} onChange={(e) => setP({ ...p, state: e.target.value })} />}
             </Field>
-            <Field label="Seu WhatsApp (opcional)" error={pErr.whatsapp} hint="Para avisos do EVOFIT, como o fim do teste grátis." className="sm:col-span-2">
+            <Field label="Seu WhatsApp (opcional)" error={pErr.whatsapp} hint="Para avisos importantes da sua conta." className="sm:col-span-2">
               {(f) => <input {...f} className="input" inputMode="tel" value={p.whatsapp} placeholder="(21) 99999-0000" onChange={(e) => setP({ ...p, whatsapp: e.target.value })} />}
             </Field>
           </div>

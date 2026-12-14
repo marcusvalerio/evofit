@@ -13,3 +13,8 @@ coverage/
 npm-debug.log*
 .DS_Store
 .claude/worktrees/
+.open-next/
+.wrangler/
+cloudflare/assets-manifest.json
+public/anim/
+cloudflare/anim-names.json

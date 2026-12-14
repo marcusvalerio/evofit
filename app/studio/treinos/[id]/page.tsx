@@ -348,7 +348,7 @@ function Editor({ workout }: { workout: Workout }) {
       >
         <div className="evo-workout-preview">
           <div className="evo-workout-preview-head">
-            <p className="evo-workout-preview-kicker">EVOFIT · PLANO DE TREINO</p>
+            <p className="evo-workout-preview-kicker">Plano de treino</p>
             <h3>{draft.name.trim() || "Sua ficha de treino"}</h3>
             <p>{draft.description.trim() || "Siga a sequência proposta e registre seu desempenho a cada exercício."}</p>
             <div className="evo-workout-preview-summary">

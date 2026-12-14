@@ -38,7 +38,7 @@ function Reset() {
 
   return (
     <AuthCard
-      eyebrow="Sua conta EVOFIT"
+      eyebrow="Sua conta"
       title="Criar nova senha"
       footer={
         <p className="text-sm text-muted">

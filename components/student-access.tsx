@@ -51,7 +51,7 @@ export function StudentAccessDialog({ studentId, studentName, phone, onClose }: 
 
   const origin = typeof window === "undefined" ? "" : window.location.origin
   const message = issued
-    ? `Oi, ${first}! Seus treinos estão no EVOFIT.\n\nEntre em ${origin}/entrar\nUsuário: ${issued.login}\nSenha provisória: ${issued.password}\n\nNo primeiro acesso você cria sua própria senha.`
+    ? `Oi, ${first}! Seus treinos estão no evofit.\n\nEntre em ${origin}/entrar\nUsuário: ${issued.login}\nSenha provisória: ${issued.password}\n\nNo primeiro acesso você cria sua própria senha.`
     : ""
 
   const copy = async (text: string, what: string) => {

@@ -84,7 +84,7 @@ export default function PerfilPublico() {
             </section>
             <p className="mt-6 rounded-xl border border-line px-4 py-3 text-sm text-muted">
               {!profile.fictional
-                ? "Informações declaradas pelo próprio profissional. O EVOFIT não verifica registros ou certificações."
+                ? "Informações declaradas pelo próprio profissional. O evofit não verifica registros ou certificações."
                 : isOwnDemo
                   ? "Este é o seu perfil de demonstração, editável no Studio → Perfil."
                   : "Perfil fictício criado para demonstrar o diretório. Não representa uma pessoa real."}
@@ -105,7 +105,7 @@ function SocialLinks({ name, whatsapp, instagram }: { name: string; whatsapp: st
   return (
     <div className="mt-5 flex flex-wrap gap-2">
       {whatsapp && (
-        <a className="btn btn-whatsapp" href={whatsappLink(whatsapp, `Olá, ${first}! Encontrei seu perfil no EVOFIT e quero saber mais sobre o seu acompanhamento.`)} target="_blank" rel="noopener noreferrer">
+        <a className="btn btn-whatsapp" href={whatsappLink(whatsapp, `Olá, ${first}! Encontrei seu perfil no evofit e quero saber mais sobre o seu acompanhamento.`)} target="_blank" rel="noopener noreferrer">
           <MessageCircle size={18} aria-hidden /> Chamar no WhatsApp
         </a>
       )}
@@ -141,7 +141,7 @@ function ContactForm({ slug, name, kind }: { slug: string; name: string; kind: C
         <h2 className="t-h2 mt-3">{isReal ? "Solicitação enviada" : "Solicitação registrada na demonstração"}</h2>
         <p className="mt-2 text-sm text-muted">
           {isReal
-            ? `${name.split(" ")[0]} recebeu seus dados de contato no EVOFIT e deve responder pelo contato que você informou.`
+            ? `${name.split(" ")[0]} recebeu seus dados de contato no evofit e deve responder pelo contato que você informou.`
             : own
             ? "Ela já aparece em Studio → Perfil → Solicitações de contato, neste navegador."
             : "Nada foi enviado: este perfil é fictício e a demonstração não possui envio real de mensagens."}

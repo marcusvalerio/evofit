@@ -293,7 +293,7 @@ export function createSeed(now = new Date()): DemoData {
       slug: "camila-rocha-demo",
       name: "Camila Rocha",
       headline: "Treino de força e hipertrofia com acompanhamento próximo",
-      bio: "Perfil fictício usado na demonstração do EVOFIT. Atendimento individual com foco em técnica, progressão de carga e constância.",
+      bio: "Perfil fictício usado na demonstração do evofit. Atendimento individual com foco em técnica, progressão de carga e constância.",
       city: "São Paulo",
       state: "SP",
       region: "Zona Oeste",

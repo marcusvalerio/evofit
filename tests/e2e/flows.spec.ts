@@ -378,7 +378,7 @@ test.describe("Biblioteca EVOFIT", () => {
     await page.getByLabel("Buscar exercício").fill("prancha")
     await page.getByRole("link", { name: /^Prancha Abdômen/ }).click()
     await expect(page.getByRole("heading", { level: 1, name: "Prancha" })).toBeVisible()
-    const gif = page.getByRole("img", { name: /Animação EVOFIT: Prancha/ })
+    const gif = page.getByRole("img", { name: /Animação evofit: Prancha/ })
     await expect.poll(() => gif.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth), { timeout: 15_000 }).toBe(480)
     await expect(page.getByRole("link", { name: "Baixar GIF" })).toHaveAttribute("href", "/api/gif/Plank?v=3&download")
     await expect(page.locator("ol.steps > li").first()).toBeVisible()

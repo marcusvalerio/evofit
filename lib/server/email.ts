@@ -27,31 +27,32 @@ export async function sendEmail(to: string, subject: string, html: string, text:
   }
 }
 
+const site = () => (process.env.SITE_URL || "https://evofit-pi.vercel.app").replace(/\/+$/, "")
+
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 export function resetEmail(link: string) {
-  const text = `Recebemos um pedido para criar uma nova senha no EVOFIT.\n\nCrie sua nova senha por este link (vale por 1 hora):\n${link}\n\nSe não foi você, ignore este e-mail: sua senha continua a mesma.`
-  const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#18181b">
-  <h2 style="color:#1e2224">EVOFIT</h2>
-  <p>Recebemos um pedido para criar uma nova senha no EVOFIT.</p>
-  <p><a href="${esc(link)}" style="display:inline-block;background:#46b8ba;color:#061718;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Criar nova senha</a></p>
-  <p style="color:#62626a;font-size:13px">O link vale por 1 hora. Se não foi você, ignore este e-mail: sua senha continua a mesma.</p>
+  const text = `Recebemos um pedido para criar uma nova senha no evofit.\n\nCrie sua nova senha por este link (vale por 1 hora):\n${link}\n\nSe não foi você, ignore este e-mail: sua senha continua a mesma.`
+  const html = `<div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:auto;color:#0f1c1f">
+  <p style="margin:16px 0 20px"><img src="${site()}/brand/evofit-email.png" width="126" height="28" alt="evofit" style="display:block;border:0"></p>
+  <p>Recebemos um pedido para criar uma nova senha no evofit.</p>
+  <p><a href="${esc(link)}" style="display:inline-block;background:#46b8ba;color:#0f1c1f;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Criar nova senha</a></p>
+  <p style="color:#646c6e;font-size:13px">O link vale por 1 hora. Se não foi você, ignore este e-mail: sua senha continua a mesma.</p>
 </div>`
-  return { subject: "Crie sua nova senha do EVOFIT", html, text }
+  return { subject: "Crie sua nova senha do evofit", html, text }
 }
 
 /* ---------- E-mails automáticos do ciclo do cliente ---------- */
 
 
-const site = () => (process.env.SITE_URL || "https://evofit-pi.vercel.app").replace(/\/+$/, "")
 
 function layout(title: string, paragraphs: string[], cta?: { label: string; href: string }) {
-  const html = `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#18181b;line-height:1.5">
-  <h2 style="color:#1e2224;margin-bottom:4px">EVOFIT</h2>
-  <h3 style="margin-top:0">${esc(title)}</h3>
+  const html = `<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:auto;color:#0f1c1f;line-height:1.5">
+  <p style="margin:16px 0 12px"><img src="${site()}/brand/evofit-email.png" width="126" height="28" alt="evofit" style="display:block;border:0"></p>
+  <h3 style="margin-top:0;font-family:'DM Sans',Inter,Arial,sans-serif">${esc(title)}</h3>
   ${paragraphs.map((p) => `<p>${esc(p)}</p>`).join("\n  ")}
-  ${cta ? `<p><a href="${esc(cta.href)}" style="display:inline-block;background:#46b8ba;color:#061718;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${esc(cta.label)}</a></p>` : ""}
-  <p style="color:#62626a;font-size:12px">Você recebe este e-mail porque tem uma conta no EVOFIT.</p>
+  ${cta ? `<p><a href="${esc(cta.href)}" style="display:inline-block;background:#46b8ba;color:#0f1c1f;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${esc(cta.label)}</a></p>` : ""}
+  <p style="color:#646c6e;font-size:12px">Você recebe este e-mail porque tem uma conta no evofit.</p>
 </div>`
   const text = `${title}\n\n${paragraphs.join("\n\n")}${cta ? `\n\n${cta.label}: ${cta.href}` : ""}`
   return { html, text }
@@ -59,36 +60,36 @@ function layout(title: string, paragraphs: string[], cta?: { label: string; href
 
 export const EMAILS = {
   welcomeSolo: (name: string) => ({
-    subject: "Bem-vindo(a) ao EVOFIT 💪",
-    ...layout(`Olá, ${name}!`, ["Sua conta está pronta e é grátis durante a beta.", "Monte sua primeira ficha com a biblioteca de exercícios, registre seus treinos e acompanhe peso, água e recordes. Se treinar com um personal, ele pode se vincular a você e seu histórico vai junto."], { label: "Abrir o app", href: `${site()}/aluno` }),
+    subject: "Bem-vindo(a) ao evofit",
+    ...layout(`Olá, ${name}!`, ["Sua conta está pronta.", "Monte sua primeira ficha com a biblioteca de exercícios, registre seus treinos e acompanhe peso, água e recordes. Se treinar com um personal, ele pode se vincular a você e seu histórico vai junto."], { label: "Abrir o app", href: `${site()}/aluno` }),
   }),
   linkInvite: (trainer: string, email: string) => ({
-    subject: `${trainer} convidou você para o EVOFIT`,
-    ...layout("Você recebeu um convite", [`${trainer} quer acompanhar seus treinos no EVOFIT.`, "Crie sua conta grátis com este e-mail. Depois do cadastro, o pedido aparece no app para você aceitar ou recusar."], { label: "Criar minha conta", href: `${site()}/criar-conta?email=${encodeURIComponent(email)}` }),
+    subject: `${trainer} convidou você para o evofit`,
+    ...layout("Você recebeu um convite", [`${trainer} quer acompanhar seus treinos no evofit.`, "Crie sua conta grátis com este e-mail. Depois do cadastro, o pedido aparece no app para você aceitar ou recusar."], { label: "Criar minha conta", href: `${site()}/criar-conta?email=${encodeURIComponent(email)}` }),
   }),
   linkRequest: (trainer: string) => ({
-    subject: `${trainer} quer ser seu personal no EVOFIT`,
-    ...layout("Novo pedido de vínculo", [`${trainer} quer acompanhar seus treinos no EVOFIT.`, "Abra o app para ver o que o personal passa a ver e aceitar ou recusar. O pedido vale por 7 dias."], { label: "Abrir o app", href: `${site()}/aluno` }),
+    subject: `${trainer} quer ser seu personal no evofit`,
+    ...layout("Novo pedido de vínculo", [`${trainer} quer acompanhar seus treinos no evofit.`, "Abra o app para ver o que o personal passa a ver e aceitar ou recusar. O pedido vale por 7 dias."], { label: "Abrir o app", href: `${site()}/aluno` }),
   }),
   welcome: (name: string) => ({
-    subject: "Bem-vindo(a) ao EVOFIT 💪",
+    subject: "Bem-vindo(a) ao evofit",
     ...layout(`Olá, ${name}!`, ["Sua conta está pronta: tudo liberado para até 2 alunos, sem cartão e sem prazo.", "Próximos passos: cadastre seus alunos, monte a primeira ficha e gere o acesso do aluno ao app."], { label: "Abrir meu Studio", href: `${site()}/studio` }),
   }),
   trialEnding: (name: string, days: number) => ({
-    subject: `Seu teste do EVOFIT acaba em ${days} dia${days > 1 ? "s" : ""}`,
+    subject: `Seu teste do evofit acaba em ${days} dia${days > 1 ? "s" : ""}`,
     ...layout(`Oi, ${name}!`, [`Seu teste grátis termina em ${days} dia${days > 1 ? "s" : ""}.`, "Para continuar sem perder nada (alunos, fichas e avaliações), escolha seu plano. Leva menos de um minuto."], { label: "Escolher meu plano", href: `${site()}/studio/plano` }),
   }),
   trialEnded: (name: string) => ({
-    subject: "Seu teste do EVOFIT terminou",
+    subject: "Seu teste do evofit terminou",
     ...layout(`Oi, ${name}!`, ["Seu teste grátis terminou. Seus dados e os dos seus alunos continuam guardados, e seus alunos seguem usando o app normalmente.", "Escolha um plano para voltar a usar o Studio."], { label: "Ver planos", href: `${site()}/studio/plano` }),
   }),
   subscribed: (name: string, plan: string) => ({
-    subject: `Assinatura confirmada: EVOFIT ${plan}`,
+    subject: `Assinatura confirmada: evofit ${plan}`,
     ...layout(`Obrigado, ${name}!`, [`Seu plano ${plan} está ativo. O recibo do pagamento chega pelo Stripe.`, "Para trocar o cartão, ver faturas ou cancelar, use Studio → Plano → Gerenciar assinatura."], { label: "Abrir meu Studio", href: `${site()}/studio` }),
   }),
   lifetime: (name: string) => ({
-    subject: "Seu EVOFIT Vitalício está liberado ♾️",
-    ...layout(`Bem-vindo(a) ao Vitalício, ${name}!`, ["Recebemos seu Pix e seu acesso ao EVOFIT agora é para sempre, sem mensalidade."], { label: "Abrir meu Studio", href: `${site()}/studio` }),
+    subject: "Seu evofit Vitalício está liberado",
+    ...layout(`Bem-vindo(a) ao Vitalício, ${name}!`, ["Recebemos seu Pix e seu acesso ao evofit agora é para sempre, sem mensalidade."], { label: "Abrir meu Studio", href: `${site()}/studio` }),
   }),
 }
 

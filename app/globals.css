@@ -1,17 +1,14 @@
 @import "tailwindcss";
 
 /*
- * EVOFIT Design System — paleta Grafite & Verde-água.
- * Dourado só para conquistas (PR, medalhas); coral/vermelho só para alertas.
- *
- * As variáveis --mp-* mantêm os nomes antigos para não quebrar componentes:
- *   --mp-cotton       #F4F4F3  fundo claro (neutro, sem tom esverdeado)
- *   --mp-sandstone    #E9E9E7  superfícies secundárias, trilhos
- *   --mp-otan         #46B8BA  petróleo claro: destaque sobre superfície escura (texto escuro por cima)
- *   --mp-gravy        #1E2224  grafite: CTA principal (texto branco) e realce de marca no claro
- *   --mp-cobblestone  #18181B  texto principal, superfícies escuras
- *   --mp-smoke        #62626A  texto secundário
- * No escuro o CTA vira #46B8BA com texto #101012. Âmbar só para avisos (--warning).
+ * As variáveis --mp-* mantêm os nomes antigos só para não quebrar componentes; os valores são os do DS:
+ *   --mp-cotton       #F4F3F1  fundo claro
+ *   --mp-sandstone    #EAE9E5  superfícies secundárias, trilhos
+ *   --mp-otan         #46B8BA  verde-água: destaque sobre superfície escura (texto navy por cima)
+ *   --mp-gravy        #0F1C1F  navy: CTA principal (texto claro) e realce de marca no claro
+ *   --mp-cobblestone  #0F1C1F  navy: texto principal, superfícies escuras
+ *   --mp-smoke        #646C6E  texto secundário
+ * No escuro o CTA vira #46B8BA com texto navy. Âmbar só para avisos (--warning).
  * Design System evofit: navy #0F1C1F (base), petróleo #2F7F81, verde-água #46B8BA, menta #DCEDEC,
  * gelo #F3F3F1, fundo #F4F3F1, cinza #646C6E; limão #F1FF93 só ação; dourado só conquista; coral só alerta.
  * Fontes: DM Sans (títulos), Inter Tight (números), Onest (rótulos), Inter (texto). Cantos 8/12/20/32.
@@ -63,8 +60,8 @@
   --danger: #b42318;
   --danger-soft: rgb(180 35 24 / 0.1);
   --focus: var(--mp-gravy);
-  --shadow: 0 1px 2px rgb(24 24 27 / 0.05), 0 8px 24px -16px rgb(24 24 27 / 0.22);
-  --shadow-lg: 0 30px 80px -30px rgb(24 24 27 / 0.45);
+  --shadow: 0 1px 2px rgb(15 28 31 / 0.05), 0 8px 24px -16px rgb(15 28 31 / 0.22);
+  --shadow-lg: 0 30px 80px -30px rgb(15 28 31 / 0.45);
   --radius: 20px;
   --r-8: 8px;
   --r-12: 12px;
@@ -77,7 +74,7 @@
   --limao: #f1ff93;
   --dourado: #e6b422;
   --coral: #f26b4e;
-  --swell-ink: rgb(30 34 36 / 0.16);
+  --swell-ink: rgb(15 28 31 / 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -231,9 +228,9 @@
 
 @layer components {
   /* ---------- Tipografia ----------
-   * Outfit (títulos) em 500–700, Inter (interface) em 400–600.
-   * Peso 800+ é reservado ao logotipo. */
-  /* Logotipo: "evofit" em minúsculas, Outfit 600, espaçamento fechado. */
+   * DM Sans (títulos), Inter Tight (números), Onest (rótulos), Inter (texto).
+   * O nome da marca nunca é texto: usa WORDMARK (lib/brand-mark.ts, Unbounded 800 em path). */
+  /* Legado: sem uso para o nome da marca. */
   .t-brand {
     font-family: var(--font-display);
     font-weight: 800;
@@ -603,7 +600,7 @@
     animation: pop 0.18s ease-out;
   }
   .dialog::backdrop {
-    background: rgb(24 24 27 / 0.5);
+    background: rgb(15 28 31 / 0.5);
     backdrop-filter: blur(4px);
   }
   @media (max-width: 639px) {
@@ -674,8 +671,8 @@
     border: 1px solid var(--line);
   }
   /*
-   * Duotone EVOFIT nas fotos do catálogo (sombras Cobblestone, luzes Cotton), sem gerar arquivos novos:
-   * a foto vira cinza, ::before eleva o preto até Cobblestone e ::after leva o branco até Cotton.
+   * Duotone da marca nas fotos do catálogo (sombras navy, luzes no fundo claro), sem gerar arquivos novos:
+   * a foto vira cinza, ::before eleva o preto até navy e ::after leva o branco até o fundo claro.
    */
   .demo img,
   .thumb img {
@@ -738,7 +735,7 @@
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    background: rgb(24 24 27 / 0.8);
+    background: rgb(15 28 31 / 0.8);
     color: var(--mp-cotton);
   }
   .demo-label-b {
@@ -822,7 +819,7 @@
     justify-content: center;
     gap: 0.375rem;
     color: var(--mp-cotton);
-    background: radial-gradient(120% 120% at 30% 20%, rgb(30 34 36 / 0.5), transparent 60%), var(--mp-cobblestone);
+    background: radial-gradient(120% 120% at 30% 20%, rgb(15 28 31 / 0.5), transparent 60%), var(--mp-cobblestone);
     cursor: pointer;
   }
   .video-play {
@@ -917,7 +914,7 @@
     .lift:hover {
       transform: translateY(-3px);
       border-color: var(--line-strong);
-      box-shadow: var(--shadow), 0 18px 40px -24px rgb(24 24 27 / 0.35);
+      box-shadow: var(--shadow), 0 18px 40px -24px rgb(15 28 31 / 0.35);
     }
   }
   .pop {
@@ -1271,7 +1268,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
 .lp-phone-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.55rem 0.4rem 0.4rem; }
 .lp-phone-sub { color: var(--mp-smoke); }
 .lp-phone-start { padding: 0.35rem 0.75rem; border-radius: 999px; background: var(--mp-otan); color: var(--mp-cobblestone); font-family: var(--font-athletic); font-stretch: 68%; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; }
-.lp-play { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; flex-shrink: 0; border-radius: 50%; background: rgb(24 24 27 / 0.07); }
+.lp-play { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; flex-shrink: 0; border-radius: 50%; background: rgb(15 28 31 / 0.07); }
 .lp-week { display: flex; justify-content: space-between; padding: 0.6rem 0.75rem; border-radius: 20px; background: rgb(244 244 243 / 0.06); }
 .lp-week-day { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; font-size: 0.6rem; color: #a1a1aa; }
 .lp-streak { display: grid; place-items: center; width: 1.2rem; height: 1.2rem; border-radius: 50%; border: 1.5px solid rgb(244 244 243 / 0.3); }
@@ -1283,7 +1280,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
   width: 100%;
   border: 1px solid rgb(244 244 243 / 0.14);
   border-radius: 20px;
-  background: rgb(16 16 18 / 0.92);
+  background: rgb(15 28 31 / 0.92);
   padding: 1rem;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -1335,7 +1332,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
   width: 60%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(30 34 36 / 0.55), transparent 65%);
+  background: radial-gradient(circle, rgb(15 28 31 / 0.55), transparent 65%);
 }
 .lp-pains { display: grid; gap: 1px; margin-top: 2.5rem; overflow: hidden; border-radius: 20px; background: rgb(244 244 243 / 0.1); }
 @media (min-width: 768px) { .lp-pains { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -1382,7 +1379,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
 /* ---------- O EVOFIT em movimento (gravações reais) ---------- */
 .lp-reel {
   --aura-a: rgb(70 184 186 / 0.55);
-  --aura-b: rgb(30 34 36 / 0.5);
+  --aura-b: rgb(15 28 31 / 0.5);
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -1585,7 +1582,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
 /* Prévia da ficha (como o aluno verá) */
 .evo-workout-preview { overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
 .evo-workout-preview-head { padding: 1.35rem; background: var(--mp-cobblestone); color: var(--mp-cotton); }
-.evo-workout-preview-kicker { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; color: var(--mp-otan); }
+.evo-workout-preview-kicker { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mp-otan); }
 .evo-workout-preview-head h3 { margin-top: 0.5rem; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .evo-workout-preview-head > p:not(.evo-workout-preview-kicker) { margin-top: 0.55rem; max-width: 42rem; font-size: 0.875rem; line-height: 1.5; color: #a1a1aa; }
 .evo-workout-preview-summary { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
@@ -1621,7 +1618,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
   width: 90%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(30 34 36 / 0.6), transparent 65%);
+  background: radial-gradient(circle, rgb(15 28 31 / 0.6), transparent 65%);
 }
 .evo-student-kicker { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mp-otan); }
 .evo-student-today h2 { margin-top: 0.6rem; font-size: clamp(1.5rem, 6vw, 1.875rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.08; overflow-wrap: anywhere; }
@@ -1994,7 +1991,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
 
 /* Card de destaque do plano Vitalício (tela Plano). */
 .evo-plan-hero {
-  background: linear-gradient(135deg, #46b8ba, #2f7f81 55%, #1e2224);
+  background: linear-gradient(135deg, #46b8ba, #2f7f81 55%, #0f1c1f);
   color: #061718;
   box-shadow: 0 30px 80px -30px rgb(70 184 186 / 0.7);
 }
@@ -2513,3 +2510,140 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 100; he
 .medal-card small { font: 400 12px/1.25 var(--font-sans); }
 /* Resumo do treino: sem espaço morto. */
 .done-aura { padding: 24px 16px; }
+
+/* ---------- Protótipo aprovado (app do aluno, dez/2026) ---------- */
+/* Etiqueta inclinada do DS: caixa em skew, texto reto. */
+.evo-tag { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; transform: skewX(-14deg); border-radius: 4px; background: var(--surface-2); color: var(--fg); font: 600 12px/1 var(--font-label); white-space: nowrap; }
+.evo-tag > span { transform: skewX(14deg); display: inline-flex; align-items: center; gap: 6px; }
+.evo-tag i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.evo-tag.is-accent { background: color-mix(in srgb, var(--verde-agua) 16%, transparent); color: var(--accent-text); }
+.evo-tag.is-gold { background: color-mix(in srgb, var(--dourado) 18%, transparent); color: var(--warning); }
+:root { --bar-solid: var(--petroleo); }
+:root[data-theme="dark"] { --bar-solid: var(--limao); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bar-solid: var(--limao); } }
+
+/* Treino em andamento */
+.evo-run-prog i { background: var(--bar-solid); }
+.evo-ex-target { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 4px 0; }
+.evo-ex-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 4px 0; }
+.evo-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 36px; padding: 0 10px; border-radius: 12px; background: var(--surface-2); color: var(--fg); font-size: 13.5px; white-space: nowrap; }
+button.evo-chip:hover { background: color-mix(in srgb, var(--fg) 10%, var(--surface)); }
+button.evo-chip:focus-visible { outline: 2px solid var(--verde-agua); outline-offset: 2px; }
+.evo-chip svg { color: var(--accent-text); flex-shrink: 0; }
+.evo-chip.is-on { background: var(--accent-soft); }
+.evo-chip-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 8.5rem; }
+.evo-sets { gap: 6px; margin-top: 12px; }
+.evo-sets-row { grid-template-columns: 36px minmax(0, 1fr) 64px 56px 44px; gap: 8px; padding: 6px 4px; border-radius: 12px; }
+.evo-sets-head { padding-block: 0; text-align: left; }
+.evo-sets-head span:nth-child(3), .evo-sets-head span:nth-child(4) { text-align: center; }
+.evo-sets-row.is-done { background: color-mix(in srgb, var(--verde-agua) 16%, transparent); }
+.evo-sets-n { justify-content: center; width: 32px; height: 28px; padding: 0; font: 500 14px var(--font-num); }
+.evo-sets-row.is-done .evo-sets-n { background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.evo-sets-prev { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 14px var(--font-num); color: var(--fg-muted); }
+.evo-sets-val { height: 40px; min-width: 0; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-strong); font: 500 16px var(--font-num); color: var(--fg); transition: box-shadow .15s; }
+.evo-sets-val.is-ph { color: var(--fg-subtle); }
+.evo-sets-row.is-done .evo-sets-val { box-shadow: none; }
+.evo-sets-val.is-edit, .evo-sets-row.is-done .evo-sets-val.is-edit { box-shadow: inset 0 0 0 2px var(--verde-agua); background: var(--surface); }
+.evo-sets-val:focus-visible { outline: 2px solid var(--verde-agua); outline-offset: 2px; }
+.evo-sets-check { width: 44px; height: 40px; border-radius: 10px; background: var(--surface-2); color: var(--fg-muted); transition: background-color .2s, transform .12s; }
+.evo-sets-check:active { transform: scale(.92); }
+.evo-sets-check:focus-visible { outline: 2px solid var(--verde-agua); outline-offset: 2px; }
+.evo-sets-check[aria-pressed="true"] { background: var(--verde-agua); color: var(--navy); }
+.evo-sets-row.is-pr .evo-sets-check[aria-pressed="true"] { background: var(--dourado); }
+/* Descanso: faixa inteira com contagem grande */
+.evo-run.is-resting { padding-bottom: 6rem; }
+.evo-rest-dock { padding: 0; }
+.evo-rest-dock.is-above-pad { bottom: 248px; }
+.evo-rest { max-width: none; gap: 8px; padding: 12px 16px 10px; border-radius: 0; background: var(--surface) !important; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 -1px 0 var(--line) !important; }
+.evo-rest-track { position: absolute; inset: 0 0 auto; height: 3px; background: var(--surface-2); }
+.evo-rest-bar { position: absolute; left: 0; right: 0; top: 0; bottom: auto; height: 3px; border-radius: 0; background: var(--bar-solid); }
+.evo-rest-t { justify-content: center; text-align: center; font: 500 30px/1 var(--font-num); letter-spacing: .02em; }
+.evo-rest-b { min-width: 64px; height: 44px; border-radius: 12px; background: var(--surface-2); font: 500 15px var(--font-num); }
+.evo-rest-b:disabled { opacity: .45; }
+.evo-rest-b.on { min-width: 0; padding: 0 16px; background: var(--verde-agua); color: var(--navy); box-shadow: none; font: 600 15px var(--font-label); }
+/* Teclado numérico próprio */
+.evo-pad { position: fixed; inset-inline: 0; bottom: 0; z-index: 45; background: var(--surface-2); box-shadow: 0 -1px 0 var(--line); }
+.evo-pad-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 34rem; height: 248px; margin: 0 auto; padding: 8px; }
+.evo-pad-k { display: grid; place-items: center; border-radius: 12px; background: var(--surface); color: var(--fg); font: 400 22px var(--font-num); box-shadow: 0 1px 0 var(--line-strong); }
+.evo-pad-k:active { background: var(--line); }
+.evo-pad-k.is-fn { background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.evo-pad-k.is-next { background: var(--verde-agua); color: var(--navy); }
+.evo-pad-k:disabled { opacity: .35; }
+.evo-pad-k:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.evo-run:has(.evo-pad) { padding-bottom: 320px; }
+/* Anilhas */
+.evo-plates-bar { display: flex; align-items: center; justify-content: center; gap: 4px; height: 130px; margin: 4px 0 10px; }
+.evo-plates-rod { width: 120px; height: 14px; border-radius: 4px; background: var(--fg-subtle); }
+.evo-plates-bar b { display: grid; place-items: center; width: 30px; border-radius: 6px; background: var(--verde-agua); color: var(--navy); font: 700 12px var(--font-num); }
+
+/* Início: semana em hexágonos */
+.evo-week2 { margin-top: 16px; padding: 14px; border-radius: 20px; background: radial-gradient(100% 160% at 0% 0%, color-mix(in srgb, var(--verde-agua) 22%, transparent), transparent 60%), var(--surface-2); }
+.evo-week2 ol { display: flex; justify-content: space-between; }
+.evo-week2 li { display: grid; justify-items: center; gap: 6px; font-size: 12px; color: var(--fg-muted); text-transform: capitalize; }
+.evo-week2 li.is-today { color: var(--fg); font-weight: 600; }
+.evo-hex { display: grid; place-items: center; width: 28px; height: 31px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: color-mix(in srgb, var(--fg) 10%, transparent); }
+.evo-week2 li.is-done .evo-hex { background: var(--verde-agua); color: var(--navy); }
+.evo-week2 li.is-today:not(.is-done) .evo-hex { background: var(--petroleo); }
+.evo-week2-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--fg-muted); }
+.evo-week2-foot b { font: 500 13px var(--font-num); color: var(--fg); }
+.evo-week2-foot .is-streak { color: var(--accent-text); font-weight: 600; }
+
+/* Cartões de treino (fichas) */
+.evo-wcard { padding: 16px; border-radius: 20px; background: var(--surface); }
+.evo-wcard.is-next { background: radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--limao) 10%, transparent), transparent 50%), radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--verde-agua) 20%, transparent), transparent 55%), var(--surface); }
+.evo-wcard h3 { font: 500 18px/1.25 var(--font-display); letter-spacing: -0.01em; }
+.evo-wcard p { margin-top: 8px; font-size: 14px; line-height: 1.45; color: var(--fg-muted); }
+.evo-wcard-go { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 52px; margin-top: 14px; border-radius: 14px; background: var(--surface-2); color: var(--fg); font: 500 16px var(--font-label); }
+.evo-wcard.is-next .evo-wcard-go { background: var(--limao); color: var(--navy); font-weight: 600; }
+.evo-wcard-go:focus-visible { outline: 2px solid var(--verde-agua); outline-offset: 2px; }
+.evo-wcard-go:disabled { opacity: .5; }
+
+/* Perfil: gráfico de 3 meses e painel */
+.evo-bars { display: flex; align-items: flex-end; gap: 6px; height: 170px; margin-top: 10px; padding: 16px 14px 12px; border-radius: 20px; background: var(--surface); }
+.evo-bars span { flex: 1; min-height: 2px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--verde-agua) 50%, transparent); }
+.evo-bars span.is-cur { background: var(--verde-agua); }
+.evo-seg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.evo-seg button { height: 40px; padding: 0 16px; border-radius: 20px; background: var(--surface-2); font: 500 14px var(--font-label); color: var(--fg); }
+.evo-seg button[aria-checked="true"], .evo-seg button[aria-pressed="true"] { background: var(--verde-agua); color: var(--navy); }
+.evo-seg button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.evo-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.evo-panel a { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 14px; border-radius: 14px; background: var(--surface-2); font-size: 15px; }
+.evo-panel a svg { color: var(--accent-text); }
+.evo-panel a:hover { background: color-mix(in srgb, var(--fg) 9%, var(--surface)); }
+.evo-label { font-size: 15px; color: var(--fg-muted); }
+
+/* Detalhe do treino, exercício e calendário */
+.evo-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.evo-top h1 { flex: 1; min-width: 0; font: 500 17px/1.25 var(--font-display); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evo-top::after { content: ""; width: 44px; flex-shrink: 0; }
+.evo-stats3 { display: flex; gap: 24px; margin-top: 10px; }
+.evo-stats3 dt { font-size: 12px; color: var(--fg-muted); }
+.evo-stats3 dd { font: 500 17px var(--font-num); letter-spacing: -0.01em; }
+.evo-split { display: grid; gap: 10px; margin-top: 10px; }
+.evo-split li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 2.75rem; align-items: center; gap: 10px; font-size: 14px; }
+.evo-split i { display: block; height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; }
+.evo-split i b { display: block; height: 100%; border-radius: inherit; background: var(--verde-agua); }
+.evo-split li > span:last-child { text-align: right; font: 500 14px var(--font-num); }
+.evo-exhead { display: flex; align-items: center; gap: 12px; margin-top: 20px; min-height: 44px; border-radius: 12px; }
+.evo-exhead b { font: 500 16px/1.25 var(--font-display); color: var(--accent-text); }
+a.evo-exhead:hover b { text-decoration: underline; }
+a.evo-exhead:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.evo-setlist { margin-top: 8px; }
+.evo-setlist li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: center; gap: 8px; min-height: 36px; padding: 0 8px; border-radius: 8px; font: 400 15px var(--font-num); }
+.evo-setlist li:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+.evo-setlist li.is-head { min-height: 24px; background: none; font: 400 12px var(--font-label); color: var(--fg-muted); }
+.evo-setlist li > span:last-child { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.evo-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface-2); }
+.evo-tabs button { flex: 1; height: 40px; border-radius: 10px; font: 500 14px var(--font-label); color: var(--fg-muted); }
+.evo-tabs button[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
+.evo-tabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.evo-recs { margin-top: 16px; padding: 16px; border-radius: 20px; background: var(--surface); }
+.evo-recs dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.evo-recs dl > div:first-child { border-top: 0; }
+.evo-recs dd { font: 500 15px var(--font-num); }
+.evo-cal { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.evo-cal th { font: 400 12px var(--font-label); color: var(--fg-muted); padding-bottom: 4px; }
+.evo-cal td { height: 44px; text-align: center; border-radius: 12px; font: 400 15px var(--font-num); }
+.evo-cal td.is-on { background: var(--verde-agua); color: var(--navy); font-weight: 600; }
+.evo-cal td.is-today { box-shadow: inset 0 0 0 2px var(--bar-solid); }
+@media (prefers-reduced-motion: reduce) { .evo-sets-val, .evo-sets-check { transition: none; } }

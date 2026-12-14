@@ -2,14 +2,15 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
-import { ArrowLeft, Check, ChevronDown, ChevronRight, Flag, History, Link2, Medal, MoreVertical, Pause, Play, PlayCircle, Plus, Share2, MessageCircle, Trophy } from "@/components/icons"
+import { ArrowLeft, Check, ChevronDown, ChevronRight, Flag, History, Link2, Medal, MoreVertical, Play, PlayCircle, Plus, Share2, MessageCircle, Trophy, Timer, Pencil, WeightPlate, ArrowRight, Delete } from "@/components/icons"
 import { update, useDemoState } from "@/lib/store"
 import { useActiveStudent } from "@/lib/use-student"
 import type { Checkin, DemoData, Pain, Session, Sleep, Workout } from "@/lib/types"
 import { muscleVolume, volumeLevels } from "@/lib/volume"
 import { BodyMap } from "@/components/body-map"
 import { supersets } from "@/lib/superset"
-import { addSet, discardSession, finishSession, startSession, uid, updateSet } from "@/lib/actions"
+import { addSet, discardSession, finishSession, setSessionNote, startSession, uid, updateSet } from "@/lib/actions"
+import { applyPadKey, joinSessionNote, padValue, platesPerSide, previousLabel, restLabel, splitSessionNote, type PadKey } from "@/lib/student-stats"
 import { createPortal } from "react-dom"
 import { medalsEarnedBy, medalsOf, type Medal as EvoMedal } from "@/lib/medals"
 import { HexMedal } from "@/components/medal"
@@ -176,6 +177,12 @@ function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Wo
   const [checkin, setCheckin] = useState<Checkin>({ effort: null, pain: null, sleep: null })
   const [howTo, setHowTo] = useState<string | null>(null)
   const [menu, setMenu] = useState<string | null>(null)
+  // Teclado próprio: campo em edição (kg ou reps de uma série) e o texto digitado.
+  const [field, setField] = useState<PadField | null>(null)
+  const [buf, setBuf] = useState("")
+  const [noteFor, setNoteFor] = useState<string | null>(null)
+  const [noteDraft, setNoteDraft] = useState("")
+  const [platesFor, setPlatesFor] = useState<number | null>(null)
   const now = useNow(true)
   const alerted = useRef(false)
   const progress = sessionProgress(session)
@@ -201,6 +208,41 @@ function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Wo
     const groupOf = new Map(workout.items.map((i) => [i.id, i.group]))
     return supersets(order.map((id) => ({ id, group: groupOf.get(id) })))
   }, [order, workout.items])
+
+  // Mantém o campo em edição visível acima do teclado.
+  useEffect(() => {
+    if (!field) return
+    const el = document.querySelector<HTMLElement>(".evo-sets-val.is-edit")
+    const r = el?.getBoundingClientRect()
+    if (el && r && (r.bottom > innerHeight - 340 || r.top < 200)) el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+  }, [field])
+  const exNotes = splitSessionNote(session.note)
+  const openField = (f: PadField | null) => {
+    setField(f)
+    if (!f) return
+    const s = session.sets.find((x) => x.itemId === f.itemId && x.setIndex === f.setIndex)
+    const v = f.k === "kg" ? s?.load : s?.reps
+    setBuf(v == null ? "" : String(v).replace(".", ","))
+  }
+  const press = (key: PadKey | "next" | "close") => {
+    if (!field) return
+    if (key === "close") return setField(null)
+    if (key === "next") {
+      if (field.k === "kg") return openField({ ...field, k: "reps" })
+      const nextSet = session.sets.find((x) => x.itemId === field.itemId && x.setIndex > field.setIndex)
+      return openField(nextSet ? { itemId: field.itemId, setIndex: nextSet.setIndex, k: "kg" } : null)
+    }
+    const k = field.k
+    const next = applyPadKey(buf, key, k)
+    setBuf(next)
+    const value = padValue(next, k)
+    update((x) => updateSet(x, session.id, field.itemId, field.setIndex, k === "kg" ? { load: value } : { reps: value }))
+  }
+  const saveNote = () => {
+    const name = session.sets.find((x) => x.itemId === noteFor)?.exerciseName
+    if (name) update((x) => setSessionNote(x, session.id, joinSessionNote(exNotes.free, { ...exNotes.byExercise, [name]: noteDraft.slice(0, 80) })))
+    setNoteFor(null)
+  }
 
   const stopRest = () => {
     setRestUntil(null)
@@ -360,11 +402,54 @@ function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Wo
                   </div>
                   <div id={panel} className="evo-ex-panel">
                     <p className="evo-ex-target tabular">
-                      {item ? `Faixa alvo ${item.reps.replace(/\s*-\s*/, "–")} reps` : `${sets.length} séries`}
-                      {slot && !slot.isLast ? " · sem descanso, siga para o próximo" : ""}
+                      <span className="evo-tag is-accent">
+                        <span>
+                          <i aria-hidden />
+                          {item ? `Faixa alvo ${item.reps.replace(/\s*-\s*/, "–")}` : `${sets.length} séries`}
+                        </span>
+                      </span>
+                      {slot && !slot.isLast ? <span className="text-muted"> sem descanso, siga para o próximo</span> : null}
                     </p>
+                    <div className="evo-ex-chips">
+                      {!(slot && !slot.isLast) && restSec > 0 && (
+                        <span className="evo-chip">
+                          <Timer size={16} aria-hidden /> Descanso: {restLabel(restSec)}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        className={cx("evo-chip", exNotes.byExercise[name] && "is-on")}
+                        aria-haspopup="dialog"
+                        aria-label={exNotes.byExercise[name] ? `Editar nota: ${exNotes.byExercise[name]}` : "Adicionar nota a este exercício"}
+                        onClick={() => {
+                          setNoteDraft(exNotes.byExercise[name] ?? "")
+                          setNoteFor(itemId)
+                        }}
+                      >
+                        {exNotes.byExercise[name] ? (
+                          <>
+                            <Pencil size={14} aria-hidden /> <span className="evo-chip-txt">{exNotes.byExercise[name]}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plus size={16} aria-hidden /> Nota
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        className="evo-chip"
+                        aria-haspopup="dialog"
+                        onClick={() => {
+                          setField(null)
+                          setPlatesFor((sets.find((x) => !x.done) ?? sets[0]).load ?? 20)
+                        }}
+                      >
+                        <WeightPlate size={16} aria-hidden /> Anilhas
+                      </button>
+                    </div>
                     {item?.notes && <p className="evo-lift-note">{item.notes}</p>}
-                    <SetTable d={d} session={session} itemId={itemId} sets={sets} restSec={slot && !slot.isLast ? 0 : restSec} onToggle={toggleSet} />
+                    <SetTable d={d} session={session} itemId={itemId} sets={sets} restSec={slot && !slot.isLast ? 0 : restSec} onToggle={toggleSet} field={field} onEdit={openField} />
                     {/* Só quem treina sem personal ajusta a quantidade de séries; com personal, vale a prescrição. */}
                     {canAddSets && (
                       <button type="button" className="evo-ex-add" onClick={() => update((x) => addSet(x, session.id, itemId))}>
@@ -383,45 +468,82 @@ function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Wo
         Descartar treino
       </button>
 
-      {/* Descanso: barra de vidro flutuante */}
+      {/* Descanso: contagem grande, −15/+15 e Pular. Sobe junto com o teclado. */}
       {resting && (
-        <div className="evo-rest-dock pb-safe">
+        <div className={cx("evo-rest-dock pb-safe", field && "is-above-pad")}>
           <div className="evo-rest fade-in" role="timer" aria-live="off" aria-label="Descanso">
+            <i className="evo-rest-track" aria-hidden>
+              <i className="evo-rest-bar" style={{ transform: `scaleX(${restTotal ? Math.min(1, Math.max(0, restLeft) / restTotal) : 0})` }} />
+            </i>
             <button
               type="button"
-              className="evo-rest-pp"
-              onClick={() => {
-                if (restPaused !== null) {
-                  setRestUntil(Date.now() + restPaused)
-                  setRestPaused(null)
-                } else if (restUntil) setRestPaused(Math.max(0, restUntil - Date.now()))
-              }}
-              aria-label={restPaused !== null ? "Retomar descanso" : "Pausar descanso"}
+              className="evo-rest-b"
               disabled={restLeft <= 0}
+              onClick={() => {
+                if (restPaused !== null) setRestPaused((p) => Math.max(0, (p ?? 0) - 15_000))
+                else setRestUntil((r) => Math.max(Date.now(), (r ?? Date.now()) - 15_000))
+              }}
+              aria-label="Tirar 15 segundos"
             >
-              {restPaused !== null ? <Play size={18} filled aria-hidden /> : <Pause size={18} aria-hidden />}
+              −15
             </button>
             <p className="evo-rest-t tabular">
               {restLeft > 0 ? mmss(restLeft) : "Bora!"}
-              <span className="evo-rest-l">{restLeft > 0 ? (restPaused !== null ? "pausado" : "descanso") : "próxima série"}</span>
+              <span className="sr-only">{restLeft > 0 ? " de descanso" : " próxima série"}</span>
             </p>
-            {restLeft > 0 && (
-              <button
-                type="button"
-                className="evo-rest-b"
-                onClick={() => (restPaused !== null ? setRestPaused((p) => (p ?? 0) + 15_000) : setRestUntil((r) => (r ?? Date.now()) + 15_000))}
-                aria-label="Adicionar 15 segundos"
-              >
-                +15s
-              </button>
-            )}
-            <button type="button" className="evo-rest-b on" onClick={stopRest}>
-              {restLeft > 0 ? "Parar" : "Ok"}
+            <button
+              type="button"
+              className="evo-rest-b"
+              onClick={() => {
+                if (restPaused !== null) setRestPaused((p) => (p ?? 0) + 15_000)
+                else setRestUntil((r) => Math.max(r ?? Date.now(), Date.now()) + 15_000)
+                setRestTotal((t) => Math.max(t, Math.max(0, restLeft) + 15))
+                alerted.current = false
+              }}
+              aria-label="Adicionar 15 segundos"
+            >
+              +15
             </button>
-            <i className="evo-rest-bar" style={{ transform: `scaleX(${restTotal ? Math.max(0, restLeft) / restTotal : 0})` }} aria-hidden />
+            <button type="button" className="evo-rest-b on" onClick={stopRest}>
+              {restLeft > 0 ? "Pular" : "Ok"}
+            </button>
           </div>
         </div>
       )}
+
+      {field && <NumPad field={field} value={buf} onKey={press} />}
+
+      <Modal
+        open={platesFor !== null}
+        onClose={() => setPlatesFor(null)}
+        title="Calculadora de anilhas"
+        description={platesFor !== null ? `Peso alvo: ${String(platesFor).replace(".", ",")} kg · barra 20 kg` : undefined}
+        compact
+      >
+        {platesFor !== null && <Plates target={platesFor} />}
+      </Modal>
+
+      <Modal
+        open={noteFor !== null}
+        onClose={() => setNoteFor(null)}
+        title="Nota do exercício"
+        description={session.sets.find((x) => x.itemId === noteFor)?.exerciseName}
+        compact
+        footer={
+          <>
+            <button type="button" className="btn btn-outline" onClick={() => setNoteFor(null)}>
+              Cancelar
+            </button>
+            <button type="button" className="btn btn-primary" onClick={saveNote}>
+              Salvar nota
+            </button>
+          </>
+        }
+      >
+        <Field label="Vai junto com o treino para o seu personal">
+          {(p) => <textarea {...p} className="input" rows={3} maxLength={80} value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} placeholder="Ex.: banco na marca 4" />}
+        </Field>
+      </Modal>
 
       <Modal
         open={!!menu}
@@ -481,7 +603,7 @@ function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Wo
               className="btn btn-primary"
               disabled={progress.done === 0}
               onClick={() => {
-                update((x) => finishSession(x, session.id, note, checkin.effort !== null || checkin.pain !== null || checkin.sleep !== null ? checkin : null))
+                update((x) => finishSession(x, session.id, joinSessionNote(note, exNotes.byExercise), checkin.effort !== null || checkin.pain !== null || checkin.sleep !== null ? checkin : null))
                 setFinishing(false)
                 onFinished(session.id)
                 toast("Treino concluído e registrado no histórico.")
@@ -527,79 +649,141 @@ function Running({ d, workout, session, onFinished }: { d: DemoData; workout: Wo
   )
 }
 
-/** Tabela de séries: check redondo, Peso, Reps e Descanso em pílulas. */
-function SetTable({ d, session, itemId, sets, restSec, onToggle }: { d: DemoData; session: Session; itemId: string; sets: Session["sets"]; restSec: number; onToggle: (itemId: string, setIndex: number, done: boolean, restSec: number) => void }) {
+type PadField = { itemId: string; setIndex: number; k: "kg" | "reps" }
+
+/** Tabela de séries: Série (etiqueta inclinada) | Anterior | kg | Reps | check. kg e reps abrem o teclado próprio. */
+function SetTable({ d, session, itemId, sets, restSec, onToggle, field, onEdit }: { d: DemoData; session: Session; itemId: string; sets: Session["sets"]; restSec: number; onToggle: (itemId: string, setIndex: number, done: boolean, restSec: number) => void; field: PadField | null; onEdit: (f: PadField) => void }) {
   const prev = previousSets(d, session.studentId, sets[0].exerciseId, session.startedAt)
   const curIdx = sets.find((x) => !x.done)?.setIndex
   return (
     <div className="evo-sets" role="group" aria-label={`Séries de ${sets[0].exerciseName}`}>
       <div className="evo-sets-row evo-sets-head" aria-hidden>
-        <span />
-        <span>Peso</span>
+        <span>Série</span>
+        <span>Anterior</span>
+        <span>kg</span>
         <span>Reps</span>
-        <span>Descanso</span>
+        <span />
       </div>
       {sets.map((s) => {
         const p = prev[s.setIndex]
         const pr = s.done && p?.load != null && s.load != null && s.load > p.load
         const n = s.setIndex + 1
         const cur = !s.done && s.setIndex === curIdx
+        const editing = (k: "kg" | "reps") => field?.itemId === itemId && field.setIndex === s.setIndex && field.k === k
+        const cell = (k: "kg" | "reps") => {
+          const v = k === "kg" ? s.load : s.reps
+          const ph = k === "kg" ? p?.load : p?.reps
+          return (
+            <button
+              type="button"
+              className={cx("evo-sets-val tabular", editing(k) && "is-edit", v == null && "is-ph")}
+              aria-label={`${k === "kg" ? "Carga em kg" : "Repetições"} da série ${n}: ${v == null ? "vazio" : String(v).replace(".", ",")}. Editar`}
+              aria-expanded={editing(k)}
+              aria-controls={editing(k) ? "evo-pad" : undefined}
+              onClick={() => onEdit({ itemId, setIndex: s.setIndex, k })}
+            >
+              {v != null ? String(v).replace(".", ",") : ph != null ? String(ph).replace(".", ",") : "—"}
+            </button>
+          )
+        }
         return (
           <Fragment key={s.setIndex}>
-          {cur && sets.length > 1 && (
-            <p className="evo-sets-cur" aria-hidden>
-              Série atual · {n} de {sets.length}
-            </p>
-          )}
-          <div className={cx("evo-sets-row", s.done && "is-done", pr && "is-pr", cur && "is-cur")} aria-current={cur ? "step" : undefined}>
-            <button type="button" aria-pressed={s.done} aria-label={`${s.done ? "Desmarcar" : "Concluir"} série ${n} de ${s.exerciseName}`} onClick={() => onToggle(itemId, s.setIndex, !s.done, restSec)} className="evo-sets-check">
-              <span className="evo-sets-dot">{s.done && <Check size={15} strokeWidth={2.5} aria-hidden className="pop" />}</span>
-            </button>
-            <label className="evo-sets-pill">
-              <span className="sr-only">
-                Carga em kg da série {n}
-                {p?.load != null ? `, última vez ${p.load} kg` : ""}
+            <div className={cx("evo-sets-row", s.done && "is-done", pr && "is-pr", cur && "is-cur")} aria-current={cur ? "step" : undefined}>
+              <span className="evo-tag evo-sets-n">
+                <span className="tabular">{n}</span>
               </span>
-              <input
-                className="evo-sets-input tabular"
-                type="number"
-                inputMode="decimal"
-                step="0.5"
-                min={0}
-                value={s.load ?? ""}
-                placeholder={p?.load != null ? String(p.load) : "—"}
-                onChange={(e) => update((x) => updateSet(x, session.id, itemId, s.setIndex, { load: e.target.value === "" ? null : Math.max(0, parseFloat(e.target.value) || 0) }))}
-              />
-              <span className="evo-sets-u" aria-hidden>
-                kg
+              <span className="evo-sets-prev tabular">
+                <span className="sr-only">Última vez: </span>
+                {previousLabel(p)}
               </span>
-            </label>
-            <label className="evo-sets-pill">
-              <span className="sr-only">Repetições da série {n}</span>
-              <input
-                className="evo-sets-input tabular"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                value={s.reps ?? ""}
-                placeholder={p?.reps != null ? String(p.reps) : "—"}
-                onChange={(e) => update((x) => updateSet(x, session.id, itemId, s.setIndex, { reps: e.target.value === "" ? null : Math.max(0, parseInt(e.target.value, 10) || 0) }))}
-              />
-            </label>
-            <span className={cx("evo-sets-pill is-ro tabular", !(s.done && restSec > 0) && "is-empty")}>
-              {s.done && restSec > 0 ? (
-                <>
-                  {restSec}
-                  <span className="evo-sets-u">s</span>
-                </>
-              ) : (
-                <span className="sr-only">{restSec > 0 ? `descanso de ${restSec} segundos depois` : "sem descanso"}</span>
-              )}
-            </span>
-          </div>
+              {cell("kg")}
+              {cell("reps")}
+              <button
+                type="button"
+                aria-pressed={s.done}
+                aria-label={`${s.done ? "Desmarcar" : "Concluir"} série ${n} de ${s.exerciseName}${restSec > 0 ? `, descanso de ${restSec} segundos depois` : ""}`}
+                onClick={() => onToggle(itemId, s.setIndex, !s.done, restSec)}
+                className="evo-sets-check"
+              >
+                <Check size={20} strokeWidth={2.2} aria-hidden className={s.done ? "pop" : undefined} />
+              </button>
+            </div>
           </Fragment>
         )
       })}
+    </div>
+  )
+}
+
+type PadAction = PadKey | "next" | "close"
+const PAD: { k: PadAction; t: string; label: string }[] = [
+  { k: "1", t: "1", label: "1" }, { k: "2", t: "2", label: "2" }, { k: "3", t: "3", label: "3" }, { k: "del", t: "", label: "Apagar" },
+  { k: "4", t: "4", label: "4" }, { k: "5", t: "5", label: "5" }, { k: "6", t: "6", label: "6" }, { k: "+", t: "+", label: "Aumentar" },
+  { k: "7", t: "7", label: "7" }, { k: "8", t: "8", label: "8" }, { k: "9", t: "9", label: "9" }, { k: "-", t: "−", label: "Diminuir" },
+  { k: ",", t: ",", label: "Vírgula" }, { k: "0", t: "0", label: "0" }, { k: "close", t: "", label: "Fechar teclado" }, { k: "next", t: "", label: "Próximo campo" },
+]
+
+/** Teclado numérico próprio (o do sistema não abre). Também aceita o teclado físico. */
+function NumPad({ field, value, onKey }: { field: PadField; value: string; onKey: (k: PadAction) => void }) {
+  const isKg = field.k === "kg"
+  const keyRef = useRef(onKey)
+  useEffect(() => {
+    keyRef.current = onKey
+  })
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement || document.querySelector("dialog[open]")) return
+      const map: Record<string, PadAction> = { Backspace: "del", Escape: "close", Enter: "next", ",": ",", ".": ",", "+": "+", "-": "-" }
+      const k = /^[0-9]$/.test(e.key) ? (e.key as PadKey) : map[e.key]
+      if (!k) return
+      e.preventDefault()
+      keyRef.current(k)
+    }
+    addEventListener("keydown", h)
+    return () => removeEventListener("keydown", h)
+  }, [])
+  return (
+    <div id="evo-pad" className="evo-pad pb-safe" role="group" aria-label={`Teclado numérico: ${isKg ? "carga em kg" : "repetições"} da série ${field.setIndex + 1}`}>
+      <p className="sr-only" aria-live="polite">
+        {isKg ? "Carga" : "Repetições"}: {value || "vazio"}
+      </p>
+      <div className="evo-pad-grid">
+        {PAD.map((b) => (
+          <button
+            key={b.k}
+            type="button"
+            className={cx("evo-pad-k", b.k === "next" && "is-next", (b.k === "+" || b.k === "-" || b.k === "del" || b.k === "close") && "is-fn")}
+            aria-label={b.k === "+" || b.k === "-" ? `${b.label} ${isKg ? "2,5 kg" : "1 repetição"}` : b.label}
+            disabled={b.k === "," && !isKg}
+            onClick={() => onKey(b.k)}
+          >
+            {b.k === "del" ? <Delete size={22} aria-hidden /> : b.k === "close" ? <ChevronDown size={22} aria-hidden /> : b.k === "next" ? <ArrowRight size={22} aria-hidden /> : b.t}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Barra de 20 kg com as anilhas de um lado, em escala. */
+function Plates({ target }: { target: number }) {
+  const { plates, rest } = platesPerSide(target)
+  const fmt = (n: number) => String(n).replace(".", ",")
+  const text = plates.length ? `Por lado: ${plates.map(fmt).join(" + ")} kg` : "Só a barra"
+  return (
+    <div className="evo-plates">
+      <div className="evo-plates-bar" role="img" aria-label={text}>
+        <i className="evo-plates-rod" />
+        {plates.map((p, i) => (
+          <b key={i} style={{ height: 60 + p * 2.4 }} className="tabular">
+            {fmt(p)}
+          </b>
+        ))}
+      </div>
+      <p className="text-center text-sm text-accent">
+        {text}
+        {rest > 0 && <span className="block text-muted">Sobram {fmt(rest)} kg que as anilhas não fecham.</span>}
+      </p>
     </div>
   )
 }
