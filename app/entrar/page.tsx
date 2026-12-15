@@ -30,6 +30,9 @@ export default function EntrarPage() {
       return hardNavigate(next.startsWith(home) && !next.startsWith("//") ? next : home)
     }
     setBusy(false)
+    // Aluno não tem e-mail na conta: quem erra digitando um e-mail quase sempre é aluno.
+    if (r?.status === 401 && email.includes("@"))
+      return setError("Não achamos essa conta. Aluno não entra com e-mail: use o usuário que seu personal enviou (ex.: ana.souza). Se não lembra, peça a ele uma senha provisória nova.")
     setError(r?.data.error ?? "Sem conexão. Tente de novo.")
   }
 
